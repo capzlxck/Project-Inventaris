@@ -177,7 +177,6 @@
         .sidebar-header {
             display: flex;
             align-items: center;
-            justify-content: space-between;
             margin-bottom: 40px;
         }
 
@@ -204,27 +203,6 @@
             margin-top: 2px;
         }
 
-        /* Button Kelola Opsi di sidebar */
-        .btn-kelola-opsi-sidebar {
-            background: #f97316;
-            color: white;
-            border: none;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.2s, transform 0.2s;
-            box-shadow: 0 2px 8px rgba(249,115,22,0.3);
-        }
-        .btn-kelola-opsi-sidebar:hover {
-            background: #ea580c;
-            transform: scale(1.1);
-        }
-
         .sidebar-nav {
             flex: 1;
             overflow-y: auto;
@@ -245,6 +223,27 @@
         .sidebar a:hover,
         .sidebar a.active {
             background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Button Tambah Menu di bawah navigasi */
+        .btn-tambah-menu {
+            background: #f97316;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        .btn-tambah-menu:hover {
+            background: #ea580c;
         }
 
         .logout-btn {
@@ -858,15 +857,16 @@
                         <p>Universitas Uniska</p>
                     </div>
                 </div>
-                <!-- Button Kelola Opsi di sidebar (atas navigasi) -->
-                <button class="btn-kelola-opsi-sidebar" onclick="bukaModalKelolaNavbar()" title="Kelola Menu">
-                    <i class="fas fa-bars"></i>
-                </button>
             </div>
             
             <div class="sidebar-nav" id="sidebarNav">
                 <!-- Navigasi akan diisi oleh JavaScript -->
             </div>
+            
+            <!-- Button Tambah Menu di bawah navigasi -->
+            <button class="btn-tambah-menu" onclick="bukaModalKelolaNavbar()">
+                <i class="fas fa-plus-circle"></i> Tambah Menu
+            </button>
             
             <button class="logout-btn" onclick="logout()">
                 <i class="fas fa-sign-out-alt"></i>
