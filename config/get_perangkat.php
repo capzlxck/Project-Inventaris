@@ -1,40 +1,29 @@
 <?php
-// get_perangkat.php
-require_once 'database.php';
+// api/get_perangkat.php
+require_once '../config/database.php';
 
-header('Content-Type: application/json');
+$menu_id = $_GET['menu_id'] ?? '';
 
-$page = isset($_GET['page']) ? $_GET['page'] : 'komputer';
-$search = isset($_GET['search']) ? $db->real_escape_string($_GET['search']) : '';
-$kategori = isset($_GET['kategori']) ? $db->real_escape_string($_GET['kategori']) : '';
-$status = isset($_GET['status']) ? $db->real_escape_string($_GET['status']) : '';
-
-$sql = "SELECT * FROM perangkat WHERE page_type = '$page'";
-
-if (!empty($search)) {
-    $sql .= " AND (kode_barang LIKE '%$search%' OR nama_item LIKE '%$search%' OR spesifikasi LIKE '%$search%' OR catatan LIKE '%$search%')";
+if (empty($menu_id)) {
+    http_response_code(400);
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Menu ID diperlukan'
+    ]);
+    exit;
 }
 
-if (!empty($kategori) && $kategori != 'Semua') {
-    $sql .= " AND kategori = '$kategori'";
+try {
+    $stmt = $pdo->prepare("SELECT * FROM perangkat WHERE menu_id = ? ORDER BY id DESC");
+    $stmt->execute([$menu_id]);
+    $perangkat = $stmt->fetchAll();
+    
+    echo json_encode($perangkat);
+} catch (PDOException $e) {
+    http_response_code(500);
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Gagal mengambil perangkat: ' . $e->getMessage()
+    ]);
 }
-
-if (!empty($status) && $status != 'Semua') {
-    $sql .= " AND status = '$status'";
-}
-
-$sql .= " ORDER BY id DESC";
-
-$result = $db->query($sql);
-$devices = [];
-
-while ($row = $result->fetch_assoc()) {
-    $devices[] = $row;
-}
-
-echo json_encode([
-    'success' => true,
-    'data' => $devices,
-    'total' => count($devices)
-]);
 ?>

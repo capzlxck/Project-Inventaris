@@ -1,18 +1,29 @@
 <?php
-// database.php
+// config/database.php
 $host = 'localhost';
 $dbname = 'inventaris_lab';
 $username = 'root';
 $password = '';
 
-// Buat koneksi MySQLi
-$db = new mysqli($host, $username, $password, $dbname);
+// Enable error reporting
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
-// Cek koneksi
-if ($db->connect_error) {
-    die("Koneksi database gagal: " . $db->connect_error);
+// Set header untuk JSON response
+header('Content-Type: application/json');
+
+try {
+    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    
+    // Test koneksi
+    $pdo->query("SELECT 1");
+} catch(PDOException $e) {
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Koneksi database gagal: ' . $e->getMessage()
+    ]);
+    exit;
 }
-
-// Set charset
-$db->set_charset("utf8mb4");
 ?>
