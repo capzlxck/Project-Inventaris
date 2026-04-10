@@ -42,18 +42,7 @@ try {
             deleteDevice();
             break;
             
-        // ==================== CATEGORY MANAGEMENT ====================
-        case 'getCategories':
-            getCategories();
-            break;
-        case 'addCategory':
-            addCategory();
-            break;
-        case 'deleteCategory':
-            deleteCategory();
-            break;
-            
-        // ==================== STATUS MANAGEMENT ====================
+        // ==================== STATUS MANAGEMENT (KEADAAN) ====================
         case 'getStatusList':
             getStatusList();
             break;
@@ -64,17 +53,12 @@ try {
             deleteStatus();
             break;
             
-        // ==================== REPORT & STATISTICS ====================
+        // ==================== REPORT ====================
         case 'getAllDevices':
             getAllDevices();
             break;
         case 'getStatistics':
             getStatistics();
-            break;
-            
-        // ==================== AUTHENTICATION ====================
-        case 'login':
-            login();
             break;
             
         default:
@@ -102,7 +86,6 @@ function addMenu() {
     $menuId = $data['id'];
     $menuName = $data['name'];
     
-    // Cek apakah menu sudah ada
     $check = $conn->prepare("SELECT menu_id FROM menus WHERE menu_id = ?");
     $check->bind_param("s", $menuId);
     $check->execute();
@@ -128,7 +111,6 @@ function deleteMenu() {
     $data = json_decode(file_get_contents('php://input'), true);
     $menuId = $data['id'];
     
-    // Cek apakah menu memiliki data devices
     $check = $conn->prepare("SELECT id FROM devices WHERE menu_id = ?");
     $check->bind_param("s", $menuId);
     $check->execute();
@@ -159,7 +141,16 @@ function getDevices() {
         return;
     }
     
-    $stmt = $conn->prepare("SELECT kode_barang as kode, kategori, nama_item as merk, spesifikasi as spek, catatan, status, garansi, tgl_pembelian as tglBeli FROM devices WHERE menu_id = ? ORDER BY created_at DESC");
+    $stmt = $conn->prepare("SELECT 
+        kode_barang as kode, 
+        nama_barang as namaBarang, 
+        merk, 
+        type, 
+        jumlah, 
+        keadaan, 
+        sumber, 
+        tahun 
+        FROM devices WHERE menu_id = ? ORDER BY created_at DESC");
     $stmt->bind_param("s", $menuId);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -178,15 +169,14 @@ function addDevice() {
     
     $menuId = $data['menu_id'];
     $kode = $data['kode'];
-    $nama = $data['merk'];
-    $kategori = $data['kategori'];
-    $status = $data['status'];
-    $spesifikasi = $data['spek'] ?? null;
-    $catatan = $data['catatan'] ?? null;
-    $garansi = ($data['garansi'] ?? '-') !== '-' ? $data['garansi'] : null;
-    $tglBeli = ($data['tglBeli'] ?? '-') !== '-' ? $data['tglBeli'] : null;
+    $namaBarang = $data['namaBarang'];
+    $merk = $data['merk'];
+    $type = $data['type'];
+    $jumlah = $data['jumlah'];
+    $keadaan = $data['keadaan'];
+    $sumber = $data['sumber'];
+    $tahun = !empty($data['tahun']) ? $data['tahun'] : null;
     
-    // Cek apakah kode sudah ada
     $check = $conn->prepare("SELECT id FROM devices WHERE menu_id = ? AND kode_barang = ?");
     $check->bind_param("ss", $menuId, $kode);
     $check->execute();
@@ -197,8 +187,10 @@ function addDevice() {
         return;
     }
     
-    $stmt = $conn->prepare("INSERT INTO devices (menu_id, kode_barang, nama_item, kategori, status, spesifikasi, catatan, garansi, tgl_pembelian) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-    $stmt->bind_param("sssssssss", $menuId, $kode, $nama, $kategori, $status, $spesifikasi, $catatan, $garansi, $tglBeli);
+    $stmt = $conn->prepare("INSERT INTO devices 
+        (menu_id, kode_barang, nama_barang, merk, type, jumlah, keadaan, sumber, tahun) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmt->bind_param("sssssisss", $menuId, $kode, $namaBarang, $merk, $type, $jumlah, $keadaan, $sumber, $tahun);
     
     if($stmt->execute()) {
         echo json_encode(['success' => true, 'message' => 'Perangkat berhasil ditambahkan']);
@@ -214,15 +206,14 @@ function updateDevice() {
     $menuId = $data['menu_id'];
     $oldKode = $data['old_kode'];
     $newKode = $data['kode'];
-    $nama = $data['merk'];
-    $kategori = $data['kategori'];
-    $status = $data['status'];
-    $spesifikasi = $data['spek'] ?? null;
-    $catatan = $data['catatan'] ?? null;
-    $garansi = ($data['garansi'] ?? '-') !== '-' ? $data['garansi'] : null;
-    $tglBeli = ($data['tglBeli'] ?? '-') !== '-' ? $data['tglBeli'] : null;
+    $namaBarang = $data['namaBarang'];
+    $merk = $data['merk'];
+    $type = $data['type'];
+    $jumlah = $data['jumlah'];
+    $keadaan = $data['keadaan'];
+    $sumber = $data['sumber'];
+    $tahun = !empty($data['tahun']) ? $data['tahun'] : null;
     
-    // Jika kode berubah, cek duplikasi
     if($oldKode !== $newKode) {
         $check = $conn->prepare("SELECT id FROM devices WHERE menu_id = ? AND kode_barang = ?");
         $check->bind_param("ss", $menuId, $newKode);
@@ -235,8 +226,18 @@ function updateDevice() {
         }
     }
     
-    $stmt = $conn->prepare("UPDATE devices SET kode_barang = ?, nama_item = ?, kategori = ?, status = ?, spesifikasi = ?, catatan = ?, garansi = ?, tgl_pembelian = ? WHERE menu_id = ? AND kode_barang = ?");
-    $stmt->bind_param("ssssssssss", $newKode, $nama, $kategori, $status, $spesifikasi, $catatan, $garansi, $tglBeli, $menuId, $oldKode);
+    $stmt = $conn->prepare("UPDATE devices SET 
+        kode_barang = ?, 
+        nama_barang = ?, 
+        merk = ?, 
+        type = ?, 
+        jumlah = ?, 
+        keadaan = ?, 
+        sumber = ?, 
+        tahun = ? 
+        WHERE menu_id = ? AND kode_barang = ?");
+    $stmt->bind_param("ssssisssss", 
+        $newKode, $namaBarang, $merk, $type, $jumlah, $keadaan, $sumber, $tahun, $menuId, $oldKode);
     
     if($stmt->execute()) {
         echo json_encode(['success' => true, 'message' => 'Perangkat berhasil diupdate']);
@@ -262,86 +263,7 @@ function deleteDevice() {
     }
 }
 
-// ==================== CATEGORY FUNCTIONS ====================
-function getCategories() {
-    global $conn;
-    $menuId = isset($_GET['menu_id']) ? $_GET['menu_id'] : '';
-    
-    if(empty($menuId)) {
-        echo json_encode([]);
-        return;
-    }
-    
-    $stmt = $conn->prepare("SELECT category_name as name FROM categories WHERE menu_id = ? ORDER BY category_name");
-    $stmt->bind_param("s", $menuId);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    
-    $categories = [];
-    while($row = $result->fetch_assoc()) {
-        $categories[] = $row['name'];
-    }
-    
-    echo json_encode($categories);
-}
-
-function addCategory() {
-    global $conn;
-    $data = json_decode(file_get_contents('php://input'), true);
-    
-    $menuId = $data['menu_id'];
-    $categoryName = $data['name'];
-    
-    // Cek apakah kategori sudah ada
-    $check = $conn->prepare("SELECT id FROM categories WHERE menu_id = ? AND category_name = ?");
-    $check->bind_param("ss", $menuId, $categoryName);
-    $check->execute();
-    $check->store_result();
-    
-    if($check->num_rows > 0) {
-        echo json_encode(['success' => false, 'error' => 'Kategori sudah ada']);
-        return;
-    }
-    
-    $stmt = $conn->prepare("INSERT INTO categories (menu_id, category_name) VALUES (?, ?)");
-    $stmt->bind_param("ss", $menuId, $categoryName);
-    
-    if($stmt->execute()) {
-        echo json_encode(['success' => true, 'message' => 'Kategori berhasil ditambahkan']);
-    } else {
-        echo json_encode(['success' => false, 'error' => $conn->error]);
-    }
-}
-
-function deleteCategory() {
-    global $conn;
-    $data = json_decode(file_get_contents('php://input'), true);
-    
-    $menuId = $data['menu_id'];
-    $categoryName = $data['name'];
-    
-    // Cek apakah kategori digunakan
-    $check = $conn->prepare("SELECT id FROM devices WHERE menu_id = ? AND kategori = ?");
-    $check->bind_param("ss", $menuId, $categoryName);
-    $check->execute();
-    $check->store_result();
-    
-    if($check->num_rows > 0) {
-        echo json_encode(['success' => false, 'error' => 'Kategori masih digunakan oleh perangkat']);
-        return;
-    }
-    
-    $stmt = $conn->prepare("DELETE FROM categories WHERE menu_id = ? AND category_name = ?");
-    $stmt->bind_param("ss", $menuId, $categoryName);
-    
-    if($stmt->execute()) {
-        echo json_encode(['success' => true, 'message' => 'Kategori berhasil dihapus']);
-    } else {
-        echo json_encode(['success' => false, 'error' => $conn->error]);
-    }
-}
-
-// ==================== STATUS FUNCTIONS ====================
+// ==================== STATUS FUNCTIONS (KEADAAN) ====================
 function getStatusList() {
     global $conn;
     $result = $conn->query("SELECT status_name as name FROM status_list ORDER BY id");
@@ -357,7 +279,6 @@ function addStatus() {
     $data = json_decode(file_get_contents('php://input'), true);
     $statusName = $data['name'];
     
-    // Cek apakah status sudah ada
     $check = $conn->prepare("SELECT id FROM status_list WHERE status_name = ?");
     $check->bind_param("s", $statusName);
     $check->execute();
@@ -383,8 +304,7 @@ function deleteStatus() {
     $data = json_decode(file_get_contents('php://input'), true);
     $statusName = $data['name'];
     
-    // Cek apakah status digunakan
-    $check = $conn->prepare("SELECT id FROM devices WHERE status = ?");
+    $check = $conn->prepare("SELECT id FROM devices WHERE keadaan = ?");
     $check->bind_param("s", $statusName);
     $check->execute();
     $check->store_result();
@@ -407,25 +327,25 @@ function deleteStatus() {
 // ==================== REPORT FUNCTIONS ====================
 function getAllDevices() {
     global $conn;
-    $stmt = $conn->query("
-        SELECT d.*, m.menu_name as menu_name 
+    $result = $conn->query("
+        SELECT 
+            d.kode_barang as kode,
+            d.nama_barang as namaBarang,
+            d.merk,
+            d.type,
+            d.jumlah,
+            d.keadaan,
+            d.sumber,
+            d.tahun,
+            m.menu_name as menu
         FROM devices d 
         JOIN menus m ON d.menu_id = m.menu_id 
         ORDER BY d.created_at DESC
     ");
+    
     $devices = [];
-    while($row = $stmt->fetch_assoc()) {
-        $devices[] = [
-            'kode' => $row['kode_barang'],
-            'kategori' => $row['kategori'],
-            'merk' => $row['nama_item'],
-            'spek' => $row['spesifikasi'],
-            'catatan' => $row['catatan'],
-            'status' => $row['status'],
-            'garansi' => $row['garansi'],
-            'tglBeli' => $row['tgl_pembelian'],
-            'menu_name' => $row['menu_name']
-        ];
+    while($row = $result->fetch_assoc()) {
+        $devices[] = $row;
     }
     echo json_encode($devices);
 }
@@ -433,63 +353,38 @@ function getAllDevices() {
 function getStatistics() {
     global $conn;
     
-    // Get total devices
-    $result = $conn->query("SELECT COUNT(*) as total FROM devices");
+    $result = $conn->query("SELECT COUNT(*) as total_item, SUM(jumlah) as total_unit FROM devices");
     $total = $result->fetch_assoc();
     
-    // Get devices by status
-    $byStatus = [];
-    $result = $conn->query("SELECT status, COUNT(*) as count FROM devices GROUP BY status");
+    $byKeadaan = [];
+    $result = $conn->query("SELECT keadaan, COUNT(*) as jumlah_item, SUM(jumlah) as total_unit FROM devices GROUP BY keadaan");
     while($row = $result->fetch_assoc()) {
-        $byStatus[] = $row;
+        $byKeadaan[] = $row;
     }
     
-    // Get devices by category
-    $byCategory = [];
-    $result = $conn->query("SELECT kategori, COUNT(*) as count FROM devices GROUP BY kategori");
-    while($row = $result->fetch_assoc()) {
-        $byCategory[] = $row;
-    }
-    
-    // Get devices with expiring warranty (next 90 days)
+    $byMenu = [];
     $result = $conn->query("
-        SELECT COUNT(*) as count FROM devices 
-        WHERE garansi IS NOT NULL 
-        AND garansi BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 90 DAY)
+        SELECT m.menu_name as menu, COUNT(d.id) as jumlah_item, COALESCE(SUM(d.jumlah), 0) as total_unit 
+        FROM menus m
+        LEFT JOIN devices d ON m.menu_id = d.menu_id 
+        GROUP BY m.menu_id
     ");
-    $warrantyExpiring = $result->fetch_assoc();
+    while($row = $result->fetch_assoc()) {
+        $byMenu[] = $row;
+    }
+    
+    $byTahun = [];
+    $result = $conn->query("SELECT tahun, COUNT(*) as jumlah_item, SUM(jumlah) as total_unit FROM devices WHERE tahun IS NOT NULL GROUP BY tahun ORDER BY tahun DESC");
+    while($row = $result->fetch_assoc()) {
+        $byTahun[] = $row;
+    }
     
     echo json_encode([
-        'total' => $total['total'],
-        'byStatus' => $byStatus,
-        'byCategory' => $byCategory,
-        'warrantyExpiring' => $warrantyExpiring['count']
+        'total_item' => $total['total_item'],
+        'total_unit' => $total['total_unit'],
+        'byKeadaan' => $byKeadaan,
+        'byMenu' => $byMenu,
+        'byTahun' => $byTahun
     ]);
-}
-
-// ==================== AUTHENTICATION ====================
-function login() {
-    global $conn;
-    $data = json_decode(file_get_contents('php://input'), true);
-    $username = $data['username'] ?? '';
-    $password = $data['password'] ?? '';
-    
-    $stmt = $conn->prepare("SELECT id, username, role FROM users WHERE username = ? AND password = MD5(?)");
-    $stmt->bind_param("ss", $username, $password);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    
-    if($user = $result->fetch_assoc()) {
-        echo json_encode([
-            'success' => true, 
-            'user' => [
-                'id' => $user['id'],
-                'username' => $user['username'],
-                'role' => $user['role']
-            ]
-        ]);
-    } else {
-        echo json_encode(['success' => false, 'error' => 'Username atau password salah']);
-    }
 }
 ?>
