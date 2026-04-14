@@ -4,12 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventaris Lab Komputer - Universitas Uniska</title>
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <!-- Chart.js untuk grafik -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        /* ========== SEMUA CSS SAMA SEPERTI SEBELUMNYA ========== */
         * {
             margin: 0;
             padding: 0;
@@ -165,7 +162,12 @@
             min-height: 100vh;
         }
 
-        .staff-header {
+        .pemimpin-dashboard {
+            background: #f3f4f8;
+            min-height: 100vh;
+        }
+
+        .staff-header, .pemimpin-header {
             background: white;
             padding: 20px 30px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
@@ -174,12 +176,12 @@
             align-items: center;
         }
 
-        .staff-header h1 {
+        .staff-header h1, .pemimpin-header h1 {
             font-size: 24px;
             color: #6d3a77;
         }
 
-        .staff-content {
+        .staff-content, .pemimpin-content {
             padding: 30px;
         }
 
@@ -344,6 +346,27 @@
             background: #6b2fd6;
         }
 
+        .btn-success {
+            background: #10b981;
+        }
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+        }
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
         .filter-bar {
             background: white;
             padding: 18px 22px;
@@ -503,7 +526,7 @@
 
         .aksi-icons {
             display: flex;
-            gap: 15px;
+            gap: 10px;
             align-items: center;
         }
         .aksi-icons i {
@@ -513,6 +536,45 @@
         }
         .aksi-icons i:hover {
             transform: scale(1.15);
+        }
+
+        /* Button Icon Styles untuk Staff */
+        .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon i {
+            font-size: 14px;
+        }
+
+        .btn-edit {
+            color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .btn-edit:hover {
+            background: #dbeafe;
+            transform: scale(1.02);
+        }
+
+        .btn-delete {
+            color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .btn-delete:hover {
+            background: #fee2e2;
+            transform: scale(1.02);
         }
 
         .no-data {
@@ -801,7 +863,8 @@
             font-size: 0.9rem;
         }
 
-        .detail-filter-bar {
+        /* Filter untuk Pemimpin */
+        .pemimpin-filter-bar {
             background: #f8fafc;
             padding: 15px 20px;
             border-radius: 12px;
@@ -814,14 +877,14 @@
             border: 1px solid #e2e8f0;
         }
 
-        .filter-left {
+        .pemimpin-filter-left {
             display: flex;
             align-items: center;
             gap: 15px;
             flex-wrap: wrap;
         }
 
-        .filter-item {
+        .pemimpin-filter-item {
             display: flex;
             align-items: center;
             gap: 8px;
@@ -832,13 +895,13 @@
             box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
 
-        .filter-item label {
+        .pemimpin-filter-item label {
             font-size: 0.85rem;
             color: #475569;
             font-weight: 500;
         }
 
-        .filter-item select {
+        .pemimpin-filter-item select {
             padding: 4px 20px 4px 8px;
             border: none;
             background: transparent;
@@ -854,7 +917,7 @@
             color: #1e293b;
         }
 
-        .search-box {
+        .pemimpin-search-box {
             display: flex;
             align-items: center;
             background: white;
@@ -863,12 +926,12 @@
             border: 1px solid #cbd5e1;
             min-width: 250px;
         }
-        .search-box i {
+        .pemimpin-search-box i {
             color: #94a3b8;
             margin-right: 8px;
             font-size: 14px;
         }
-        .search-box input {
+        .pemimpin-search-box input {
             width: 100%;
             padding: 6px 0;
             border: none;
@@ -876,7 +939,7 @@
             outline: none;
             font-size: 13px;
         }
-        .search-box input::placeholder {
+        .pemimpin-search-box input::placeholder {
             color: #94a3b8;
         }
 
@@ -898,7 +961,7 @@
             color: #1e293b;
         }
 
-        .filter-info {
+        .pemimpin-filter-info {
             font-size: 12px;
             color: #64748b;
             background: #f1f5f9;
@@ -932,19 +995,27 @@
             max-height: 300px;
         }
 
-        .btn-print {
+        .btn-print-full {
             background: #10b981;
             margin-right: 10px;
         }
-        .btn-print:hover {
+        .btn-print-full:hover {
             background: #059669;
         }
 
-        .btn-export {
+        .btn-print {
             background: #3b82f6;
+            margin-right: 10px;
+        }
+        .btn-print:hover {
+            background: #2563eb;
+        }
+
+        .btn-export {
+            background: #f59e0b;
         }
         .btn-export:hover {
-            background: #2563eb;
+            background: #d97706;
         }
 
         .report-actions {
@@ -955,13 +1026,50 @@
             flex-wrap: wrap;
         }
         
+        /* Verifikasi Table Styles */
+        .verifikasi-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .verifikasi-table th, .verifikasi-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+        .verifikasi-table th {
+            background: #f8fafc;
+            font-weight: 600;
+        }
+        .btn-verifikasi {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 0 4px;
+        }
+        .btn-terima {
+            background: #10b981;
+            color: white;
+        }
+        .btn-terima:hover {
+            background: #059669;
+        }
+        .btn-tolak {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-tolak:hover {
+            background: #dc2626;
+        }
+        
         /* ========== PRINT STYLES ========== */
         @media print {
-            /* Sembunyikan elemen yang tidak perlu saat print normal (full report) */
-            .logout-btn, .btn-print, .btn-export, .btn-primary, 
-            .filter-bar, .sidebar, .staff-header button,
-            .detail-filter-bar, .report-actions, .btn-reset-filter,
-            .staff-header .logout-btn {
+            .logout-btn, .btn-print-full, .btn-print, .btn-export, .btn-primary, 
+            .filter-bar, .sidebar, .staff-header button, .pemimpin-header button,
+            .pemimpin-filter-bar, .report-actions, .btn-reset-filter,
+            .staff-header .logout-btn, .pemimpin-header .logout-btn, .btn-tambah-menu,
+            .verifikasi-section, .btn-verifikasi, .nav-verifikasi {
                 display: none !important;
             }
             
@@ -969,13 +1077,13 @@
                 display: none !important;
             }
             
-            .dashboard-page, .staff-dashboard {
+            .dashboard-page, .staff-dashboard, .pemimpin-dashboard {
                 margin: 0;
                 padding: 0;
                 background: white;
             }
             
-            .staff-content {
+            .staff-content, .pemimpin-content {
                 padding: 0;
                 margin: 0;
                 background: white;
@@ -992,11 +1100,13 @@
             .print-dashboard {
                 page-break-after: always;
                 page-break-inside: avoid;
+                display: block !important;
             }
             
             .print-detail {
                 page-break-before: always;
                 page-break-inside: avoid;
+                display: block !important;
             }
             
             body {
@@ -1009,6 +1119,11 @@
             .card {
                 border: 1px solid #ddd;
                 box-shadow: none;
+                page-break-inside: avoid;
+            }
+            
+            .stats, .chart-grid {
+                break-inside: avoid;
                 page-break-inside: avoid;
             }
             
@@ -1039,16 +1154,6 @@
                 border: 1px solid #999;
             }
             
-            .badge.baik {
-                background: #c8e6c9 !important;
-                color: #2e7d32 !important;
-            }
-            
-            .badge.rusak {
-                background: #ffcdd2 !important;
-                color: #c62828 !important;
-            }
-            
             .report-header h2 {
                 color: #333 !important;
             }
@@ -1059,10 +1164,10 @@
             }
         }
         
-        /* ========== MODE PRINT DETAIL SAJA (tanpa tab baru) ========== */
+        /* ========== MODE PRINT DETAIL SAJA ========== */
         body.print-detail-mode .sidebar,
-        body.print-detail-mode .staff-header,
-        body.print-detail-mode .detail-filter-bar,
+        body.print-detail-mode .staff-header, body.print-detail-mode .pemimpin-header,
+        body.print-detail-mode .pemimpin-filter-bar,
         body.print-detail-mode .report-actions,
         body.print-detail-mode .print-dashboard {
             display: none !important;
@@ -1096,20 +1201,27 @@
             background: #f5f5f5;
         }
         
-        body.print-detail-mode .badge {
-            background: #ccc !important;
-            color: black !important;
-            border: 1px solid #999;
+        /* Navbar Verifikasi */
+        .nav-verifikasi {
+            margin-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 20px;
         }
-        
-        body.print-detail-mode .badge.baik {
-            background: #c8e6c9 !important;
-            color: #2e7d32 !important;
+        .nav-verifikasi a {
+            color: white;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: block;
+            cursor: pointer;
+            transition: 0.2s;
         }
-        
-        body.print-detail-mode .badge.rusak {
-            background: #ffcdd2 !important;
-            color: #c62828 !important;
+        .nav-verifikasi a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .nav-verifikasi .active {
+            background: rgba(255, 255, 255, 0.2);
         }
     </style>
 </head>
@@ -1129,7 +1241,7 @@
                 <div class="login-info">
                     <p><strong>Selamat datang di halaman login sistem.</strong></p>
                     <p>Silahkan Login, untuk masuk ke dalam inventaris labkom.</p>
-                    <p style="margin-top: 5px; font-size: 11px;">Admin: admin / admin123 | Staff: staff / staff123</p>
+                    <p style="margin-top: 5px; font-size: 11px;">Admin: admin / admin123 | Pemimpin: pemimpin / pemimpin123 | Staff: staff / staff123</p>
                 </div>
 
                 <form id="loginForm" class="login-form" onsubmit="handleLogin(event)">
@@ -1171,6 +1283,11 @@
                 </div>
             </div>
             <div class="sidebar-nav" id="sidebarNav"></div>
+            <div class="nav-verifikasi">
+                <a onclick="showVerifikasiPage()" id="verifikasiNav">
+                    <i class="fas fa-clipboard-list"></i> Verifikasi Permintaan
+                </a>
+            </div>
             <button class="btn-tambah-menu" onclick="bukaModalKelolaNavbar()">
                 <i class="fas fa-plus-circle"></i> Tambah Menu
             </button>
@@ -1190,9 +1307,9 @@
         </div>
     </div>
 
-    <!-- DASHBOARD STAFF PAGE (REPORT) -->
-    <div id="staffDashboardPage" class="staff-dashboard hidden">
-        <div class="staff-header">
+    <!-- DASHBOARD PEMIMPIN PAGE (REPORT) -->
+    <div id="pemimpinDashboardPage" class="pemimpin-dashboard hidden">
+        <div class="pemimpin-header">
             <div style="display: flex; align-items: center; gap: 15px;">
                 <img src="logo uniska.png" alt="Logo" style="width: 50px; height: auto;" onerror="this.src='https://via.placeholder.com/50x50/6d3a77/ffffff?text=UNISKA'">
                 <div>
@@ -1204,10 +1321,32 @@
                 <i class="fas fa-sign-out-alt"></i> Logout
             </button>
         </div>
-        <div class="staff-content" id="staffContent">
+        <div class="pemimpin-content" id="pemimpinContent">
             <div style="text-align: center; padding: 50px;">
                 <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: #7c3aed;"></i>
                 <p>Memuat laporan...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD STAFF PAGE (TAMBAH PERMINTAAN) -->
+    <div id="staffDashboardPage" class="staff-dashboard hidden">
+        <div class="staff-header">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <img src="logo uniska.png" alt="Logo" style="width: 50px; height: auto;" onerror="this.src='https://via.placeholder.com/50x50/6d3a77/ffffff?text=UNISKA'">
+                <div>
+                    <h1>Pengajuan Inventaris Baru</h1>
+                    <p style="color: #666; font-size: 14px;">Universitas Uniska - Form Pengajuan Barang</p>
+                </div>
+            </div>
+            <button class="logout-btn" style="background: #dc2626; width: auto; padding: 10px 20px;" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+        <div class="staff-content" id="staffContent">
+            <div style="text-align: center; padding: 50px;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: #7c3aed;"></i>
+                <p>Memuat form pengajuan...</p>
             </div>
         </div>
     </div>
@@ -1241,12 +1380,12 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH/EDIT PERANGKAT -->
-    <div id="modalTambah" class="modal">
+    <!-- MODAL TAMBAH PERMINTAAN (STAFF) -->
+    <div id="modalTambahPermintaan" class="modal">
         <div class="modal-card">
-            <h2 id="modalTitle">Tambah Perangkat</h2>
-            <form id="formTambah" onsubmit="event.preventDefault(); simpanPerangkat();">
-                <input type="hidden" id="editId" value="">
+            <h2 id="modalTitle">Tambah Permintaan Barang</h2>
+            <form id="formTambah" onsubmit="event.preventDefault(); simpanPermintaan();">
+                <input type="hidden" id="editPendingIndex" value="">
                 <div class="form-group"><label class="required">Kode Barang</label><input type="text" id="itemKode" placeholder="Masukkan kode barang" required></div>
                 <div class="form-group"><label class="required">Nama Barang</label><input type="text" id="itemNama" placeholder="Nama barang" required></div>
                 <div class="form-row">
@@ -1255,7 +1394,7 @@
                 </div>
                 <div class="form-group"><label class="required">Jumlah</label><input type="number" id="itemJumlah" placeholder="Jumlah barang" min="1" value="1" required></div>
                 <div class="form-group">
-                    <div class="label-row"><label class="required">Keadaan</label><button type="button" class="btn-opsi btn-tambah" onclick="tambahKeadaan()" style="padding: 4px 12px;"><i class="fas fa-plus"></i> Tambah</button><button type="button" class="btn-opsi btn-hapus" onclick="bukaModalHapusKeadaan()" style="padding: 4px 12px;"><i class="fas fa-trash"></i> Hapus</button></div>
+                    <div class="label-row"><label class="required">Keadaan</label></div>
                     <select id="itemKeadaan" required>
                         <option value="">Pilih Keadaan</option>
                         <option value="Baik">Baik</option>
@@ -1264,23 +1403,31 @@
                 </div>
                 <div class="form-group"><label class="required">Sumber</label><input type="text" id="itemSumber" placeholder="Sumber perolehan barang" required></div>
                 <div class="form-group"><label>Tahun Perolehan</label><input type="number" id="itemTahun" placeholder="Contoh: 2020, 2021, 2022" min="1900" max="2099"></div>
-                <div class="modal-actions"><button type="button" class="btn-outline" onclick="tutupModal()">Batal</button><button type="submit" class="btn-solid">Simpan</button></div>
+                <div class="form-group"><label>Catatan Permintaan</label><textarea id="itemCatatan" placeholder="Catatan tambahan untuk admin" rows="3"></textarea></div>
+                <div class="modal-actions"><button type="button" class="btn-outline" onclick="tutupModalPermintaan()">Batal</button><button type="submit" class="btn-solid">Kirim Permintaan</button></div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL HAPUS KEADAAN -->
-    <div id="modalHapusKeadaan" class="modal-hapus"><div class="modal-hapus-card"><h2>Hapus Keadaan</h2><p>Pilih keadaan yang ingin dihapus:</p><select id="hapusKeadaanSelect" style="width:100%;margin:15px 0;padding:10px;"></select><div class="hapus-actions"><button class="btn-hapus-batal" onclick="tutupModalHapusKeadaan()">Batal</button><button class="btn-hapus-hapus" onclick="konfirmasiHapusKeadaan()">Hapus</button></div></div></div>
+    <!-- MODAL HAPUS -->
     <div id="modalHapus" class="modal-hapus"><div class="modal-hapus-card"><h2>Konfirmasi Hapus</h2><p id="hapusMessage"></p><div class="hapus-actions"><button class="btn-hapus-batal" onclick="tutupModalHapus()">Batal</button><button class="btn-hapus-hapus" id="hapusConfirmBtn" onclick="konfirmasiHapus()">Hapus</button></div></div></div>
 
     <script>
-        // ==================== SEMUA SCRIPT SAMA SEPERTI SEBELUMNYA ====================
+        // ==================== DATA STRUCTURE ====================
         let allMenus = [];
         let dataStore = {};
+        // HANYA BAIK DAN RUSAK
         let keadaanOptions = ['Baik', 'Rusak'];
         let currentPage = null;
         let itemToDelete = null;
         let currentUser = null;
+        let pendingRequests = [];
+        let currentVerifikasiPage = 'inventaris';
+        let pemimpinAllDevices = [];
+        let pemimpinCurrentFilter = {
+            search: '',
+            keadaan: 'Semua'
+        };
         const pageTitles = {};
         const pageDisplayNames = {};
 
@@ -1353,12 +1500,86 @@
                     </a>
                 `).join('');
             }
+            
+            const verifikasiNav = document.getElementById('verifikasiNav');
+            if (verifikasiNav) {
+                if (currentVerifikasiPage === 'verifikasi') {
+                    verifikasiNav.classList.add('active');
+                } else {
+                    verifikasiNav.classList.remove('active');
+                }
+            }
         }
 
         function showPage(page, el) {
+            currentVerifikasiPage = 'inventaris';
             document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
-            el.classList.add('active');
+            if (el) el.classList.add('active');
             loadPage(page);
+        }
+
+        function showVerifikasiPage() {
+            currentVerifikasiPage = 'verifikasi';
+            document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+            const verifikasiNav = document.getElementById('verifikasiNav');
+            if (verifikasiNav) verifikasiNav.classList.add('active');
+            renderVerifikasiPage();
+        }
+
+        function renderVerifikasiPage() {
+            const html = `
+                <div class="header">
+                    <h1><i class="fas fa-clipboard-list"></i> Verifikasi Permintaan Barang</h1>
+                    <p>Daftar permintaan barang dari Staff yang menunggu verifikasi</p>
+                </div>
+                <div class="table-box">
+                    <table class="verifikasi-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Kode Barang</th>
+                                <th>Nama Barang</th>
+                                <th>Merk</th>
+                                <th>Type</th>
+                                <th>Jumlah</th>
+                                <th>Keadaan</th>
+                                <th>Sumber</th>
+                                <th>Tahun</th>
+                                <th>Catatan</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${pendingRequests.map((req, idx) => `
+                                <tr>
+                                    <td>${idx + 1}</td>
+                                    <td>${escapeHtml(req.kode)}</td>
+                                    <td>${escapeHtml(req.namaBarang)}</td>
+                                    <td>${escapeHtml(req.merk)}</td>
+                                    <td>${escapeHtml(req.type)}</td>
+                                    <td>${req.jumlah}</td>
+                                    <td><span class="badge ${req.keadaan === 'Baik' ? 'baik' : 'rusak'}">${req.keadaan}</span></td>
+                                    <td>${escapeHtml(req.sumber)}</td>
+                                    <td>${req.tahun || '-'}</td>
+                                    <td>${escapeHtml(req.catatan) || '-'}</td>
+                                    <td><span class="badge pending">Pending</span></td>
+                                    <td>
+                                        <button class="btn-verifikasi btn-terima" onclick="terimaPermintaan(${idx})">Terima</button>
+                                        <button class="btn-verifikasi btn-tolak" onclick="tolakPermintaan(${idx})">Tolak</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    ${pendingRequests.length === 0 ? '<div class="no-data">Belum ada permintaan yang menunggu verifikasi.</div>' : ''}
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = html;
+        }
+
+        function getKeadaanClass(keadaan) {
+            return keadaan === 'Baik' ? 'baik' : 'rusak';
         }
 
         function renderEmptyDashboard() {
@@ -1371,10 +1592,6 @@
                     </div>
                 </div>
             `;
-        }
-
-        function getKeadaanColor(keadaan) {
-            return keadaan === 'Baik' ? '#16a34a' : '#dc2626';
         }
 
         function renderPage(page, data) {
@@ -1455,8 +1672,8 @@
                                     <td>${item.sumber}</td>
                                     <td>${item.tahun || '-'}</td>
                                     <td class="aksi-icons">
-                                        <i class="fas fa-edit" style="color:#3b82f6;" onclick="editPerangkat('${item.kode}')"></i>
-                                        <i class="fas fa-trash-alt" style="color:#ef4444;" onclick="bukaModalHapus('${item.kode}')"></i>
+                                        <i class="fas fa-edit" style="color:#3b82f6; cursor:pointer;" onclick="editPerangkat('${item.kode}')"></i>
+                                        <i class="fas fa-trash-alt" style="color:#ef4444; cursor:pointer;" onclick="bukaModalHapus('${item.kode}')"></i>
                                     </td>
                                 </tr>
                                 `).join('')}
@@ -1494,8 +1711,8 @@
                     <td>${item.sumber}</td>
                     <td>${item.tahun || '-'}</td>
                     <td class="aksi-icons">
-                        <i class="fas fa-edit" style="color:#3b82f6;" onclick="editPerangkat('${item.kode}')"></i>
-                        <i class="fas fa-trash-alt" style="color:#ef4444;" onclick="bukaModalHapus('${item.kode}')"></i>
+                        <i class="fas fa-edit" style="color:#3b82f6; cursor:pointer;" onclick="editPerangkat('${item.kode}')"></i>
+                        <i class="fas fa-trash-alt" style="color:#ef4444; cursor:pointer;" onclick="bukaModalHapus('${item.kode}')"></i>
                     </td>
                 </tr>
             `).join('');
@@ -1522,6 +1739,7 @@
             document.getElementById(`resultCount${currentPage}`).innerText = filtered.length + ' perangkat';
         }
 
+        // ==================== FUNGSI UNTUK ADMIN ====================
         function bukaModalTambah() {
             if(!currentPage){
                 alert("Buat menu terlebih dahulu!");
@@ -1536,6 +1754,7 @@
             document.getElementById('itemJumlah').value='1';
             document.getElementById('itemSumber').value='';
             document.getElementById('itemTahun').value='';
+            document.getElementById('itemCatatan').value='';
             updateKeadaanSelect();
             document.getElementById('modalTambah').style.display='flex';
         }
@@ -1559,6 +1778,11 @@
             document.getElementById('modalTambah').style.display='none';
         }
 
+        function tutupModalPermintaan() {
+            document.getElementById('modalTambahPermintaan').style.display='none';
+            document.getElementById('editPendingIndex').value = '';
+        }
+
         async function editPerangkat(kode) {
             const item = (dataStore[currentPage]||[]).find(d=>d.kode===kode);
             if(!item) return;
@@ -1572,6 +1796,7 @@
             document.getElementById('itemJumlah').value=item.jumlah;
             document.getElementById('itemSumber').value=item.sumber;
             document.getElementById('itemTahun').value=item.tahun||'';
+            document.getElementById('itemCatatan').value='';
             updateKeadaanSelect();
             document.getElementById('itemKeadaan').value=item.keadaan;
             document.getElementById('modalTambah').style.display='flex';
@@ -1586,7 +1811,9 @@
             const jumlah = parseInt(document.getElementById('itemJumlah').value) || 1;
             const keadaan = document.getElementById('itemKeadaan').value;
             const sumber = document.getElementById('itemSumber').value.trim();
-            const tahun = document.getElementById('itemTahun').value.trim() || null;            
+            const tahun = document.getElementById('itemTahun').value.trim() || null;
+            const catatan = document.getElementById('itemCatatan')?.value.trim() || '';
+            
             if(!kode||!namaBarang||!merk||!type||!keadaan||!sumber){
                 alert('Lengkapi data!');
                 return;
@@ -1601,7 +1828,8 @@
                 jumlah: jumlah,
                 keadaan: keadaan,
                 sumber: sumber,
-                tahun: tahun
+                tahun: tahun,
+                catatan: catatan
             };
             
             let result;
@@ -1621,186 +1849,158 @@
             }
         }
 
-        function bukaModalKelolaNavbar() {
-            const hapusSelect=document.getElementById('hapusMenuSelect');
-            hapusSelect.innerHTML='<option value="">Pilih menu</option>';
-            allMenus.forEach(m=>{
-                const opt=document.createElement('option');
-                opt.value=m.id;
-                opt.text=m.name;
-                hapusSelect.appendChild(opt);
-            });
-            document.getElementById('daftarMenuContainer').innerHTML=allMenus.length===0?'<div style="text-align:center;padding:20px;">Belum ada menu</div>':allMenus.map(m=>`<div class="navbar-item"><span>${m.name}</span></div>`).join('');
-            document.getElementById('menuBaruInput').value='';
-            document.getElementById('modalKelolaNavbar').style.display='flex';
-        }
-
-        function tutupModalKelolaNavbar() {
-            document.getElementById('modalKelolaNavbar').style.display='none';
-        }
-
-        async function tambahMenu() {
-            const name=document.getElementById('menuBaruInput').value.trim();
-            if(!name){
-                alert('Masukkan nama menu');
-                return;
-            }
-            if(allMenus.some(m=>m.name.toLowerCase()===name.toLowerCase())){
-                alert('Menu sudah ada');
-                return;
-            }
-            
-            const id=name.toLowerCase().replace(/\s+/g,'');
-            const result = await fetchAPI('addMenu', 'POST', { id: id, name: name });
-            
-            if(result.success) {
-                await loadMenus();
-                bukaModalKelolaNavbar();
-                alert(`Menu "${name}" ditambahkan`);
+        // ==================== FUNGSI UNTUK STAFF ====================
+        function bukaModalPermintaan(editIndex = null) {
+            if (editIndex !== null) {
+                // Mode Edit
+                const req = pendingRequests[editIndex];
+                document.getElementById('editPendingIndex').value = editIndex;
+                document.getElementById('modalTitle').innerText = 'Edit Permintaan Barang';
+                document.getElementById('itemKode').value = req.kode;
+                document.getElementById('itemNama').value = req.namaBarang;
+                document.getElementById('itemMerk').value = req.merk;
+                document.getElementById('itemType').value = req.type;
+                document.getElementById('itemJumlah').value = req.jumlah;
+                document.getElementById('itemSumber').value = req.sumber;
+                document.getElementById('itemTahun').value = req.tahun || '';
+                document.getElementById('itemCatatan').value = req.catatan || '';
+                document.getElementById('itemKeadaan').value = req.keadaan;
             } else {
-                alert('Error: ' + result.error);
+                // Mode Tambah Baru
+                document.getElementById('editPendingIndex').value = '';
+                document.getElementById('modalTitle').innerText = 'Tambah Permintaan Barang';
+                document.getElementById('itemKode').value = '';
+                document.getElementById('itemNama').value = '';
+                document.getElementById('itemMerk').value = '';
+                document.getElementById('itemType').value = '';
+                document.getElementById('itemJumlah').value = '1';
+                document.getElementById('itemSumber').value = '';
+                document.getElementById('itemTahun').value = '';
+                document.getElementById('itemCatatan').value = '';
+                document.getElementById('itemKeadaan').value = '';
+            }
+            document.getElementById('modalTambahPermintaan').style.display = 'flex';
+        }
+
+        function simpanPermintaan() {
+            const editIndex = document.getElementById('editPendingIndex').value;
+            const kode = document.getElementById('itemKode').value.trim();
+            const namaBarang = document.getElementById('itemNama').value.trim();
+            const merk = document.getElementById('itemMerk').value.trim();
+            const type = document.getElementById('itemType').value.trim();
+            const jumlah = parseInt(document.getElementById('itemJumlah').value) || 1;
+            const keadaan = document.getElementById('itemKeadaan').value;
+            const sumber = document.getElementById('itemSumber').value.trim();
+            const tahun = document.getElementById('itemTahun').value.trim() || null;
+            const catatan = document.getElementById('itemCatatan').value.trim() || '';
+            
+            if(!kode||!namaBarang||!merk||!type||!keadaan||!sumber){
+                alert('Lengkapi data!');
+                return;
+            }
+            
+            if (editIndex !== '') {
+                // Update existing pending request
+                const idx = parseInt(editIndex);
+                pendingRequests[idx] = {
+                    ...pendingRequests[idx],
+                    kode: kode,
+                    namaBarang: namaBarang,
+                    merk: merk,
+                    type: type,
+                    jumlah: jumlah,
+                    keadaan: keadaan,
+                    sumber: sumber,
+                    tahun: tahun,
+                    catatan: catatan,
+                    tanggal: new Date().toLocaleString()
+                };
+                alert('Permintaan berhasil diupdate!');
+            } else {
+                // Add new pending request
+                pendingRequests.push({
+                    kode: kode,
+                    namaBarang: namaBarang,
+                    merk: merk,
+                    type: type,
+                    jumlah: jumlah,
+                    keadaan: keadaan,
+                    sumber: sumber,
+                    tahun: tahun,
+                    catatan: catatan,
+                    tanggal: new Date().toLocaleString()
+                });
+                alert('Permintaan berhasil dikirim! Menunggu verifikasi admin.');
+            }
+            
+            tutupModalPermintaan();
+            loadStaffDashboard();
+            // Jika admin sedang melihat halaman verifikasi, refresh juga
+            if (currentVerifikasiPage === 'verifikasi') {
+                renderVerifikasiPage();
             }
         }
 
-        async function hapusMenu() {
-            const id=document.getElementById('hapusMenuSelect').value;
-            if(!id){
-                alert('Pilih menu');
-                return;
-            }
-            const menu=allMenus.find(m=>m.id===id);
-            if(!menu) return;
-            
-            if(dataStore[id] && dataStore[id].length>0){
-                alert(`Menu "${menu.name}" memiliki data, hapus data dulu`);
-                return;
-            }
-            
-            if(confirm(`Hapus menu "${menu.name}"?`)){
-                const result = await fetchAPI('deleteMenu', 'POST', { id: id });
-                if(result.success) {
-                    await loadMenus();
-                    bukaModalKelolaNavbar();
-                    alert(`Menu "${menu.name}" dihapus`);
-                } else {
-                    alert('Error: ' + result.error);
+        function editPendingRequest(index) {
+            bukaModalPermintaan(index);
+        }
+
+        function hapusPendingRequest(index) {
+            if (confirm('Apakah Anda yakin ingin menghapus permintaan ini?')) {
+                pendingRequests.splice(index, 1);
+                alert('Permintaan berhasil dihapus!');
+                loadStaffDashboard();
+                // Jika admin sedang melihat halaman verifikasi, refresh juga
+                if (currentVerifikasiPage === 'verifikasi') {
+                    renderVerifikasiPage();
                 }
             }
         }
 
-        async function tambahKeadaan() {
-            const k=prompt('Nama keadaan baru:');
-            if(k && k.trim()){
-                const trimmed=k.trim();
-                if(!keadaanOptions.includes(trimmed)){
-                    const result = await fetchAPI('addStatus', 'POST', { name: trimmed });
+        // ==================== FUNGSI UNTUK ADMIN (VERIFIKASI) ====================
+        function terimaPermintaan(index) {
+            const request = pendingRequests[index];
+            if (confirm(`Terima permintaan barang "${request.namaBarang}"?`)) {
+                const targetMenu = allMenus.length > 0 ? allMenus[0].id : 'komputer';
+                
+                const data = {
+                    menu_id: targetMenu,
+                    kode: request.kode,
+                    namaBarang: request.namaBarang,
+                    merk: request.merk,
+                    type: request.type,
+                    jumlah: request.jumlah,
+                    keadaan: request.keadaan,
+                    sumber: request.sumber,
+                    tahun: request.tahun,
+                    catatan: request.catatan
+                };
+                
+                fetchAPI('addDevice', 'POST', data).then(result => {
                     if(result.success) {
-                        const statuses = await fetchAPI('getStatusList');
-                        keadaanOptions = statuses;
-                        updateFilterKeadaan();
-                        updateKeadaanSelect();
-                        if(currentPage) await loadPage(currentPage);
-                        alert(`Keadaan "${trimmed}" ditambahkan`);
+                        pendingRequests.splice(index, 1);
+                        alert('Permintaan diterima dan barang telah ditambahkan ke inventaris!');
+                        renderVerifikasiPage();
+                        if (currentPage) loadPage(currentPage);
                     } else {
                         alert('Error: ' + result.error);
                     }
-                } else {
-                    alert('Sudah ada');
-                }
-            }
-        }
-
-        function bukaModalHapusKeadaan() {
-            const select=document.getElementById('hapusKeadaanSelect');
-            select.innerHTML='<option value="">Pilih keadaan</option>'+keadaanOptions.map(s=>`<option value="${s}">${s}</option>`).join('');
-            document.getElementById('modalHapusKeadaan').style.display='flex';
-        }
-
-        function tutupModalHapusKeadaan() {
-            document.getElementById('modalHapusKeadaan').style.display='none';
-        }
-
-        async function konfirmasiHapusKeadaan() {
-            const val=document.getElementById('hapusKeadaanSelect').value;
-            if(!val){
-                alert('Pilih keadaan');
-                return;
-            }
-            let used=false;
-            for(let p in dataStore){
-                if(dataStore[p] && dataStore[p].some(i=>i.keadaan===val)){
-                    used=true;
-                    break;
-                }
-            }
-            if(used){
-                alert(`Keadaan "${val}" digunakan, tidak bisa hapus`);
-                tutupModalHapusKeadaan();
-                return;
-            }
-            if(confirm(`Hapus keadaan "${val}"?`)){
-                const result = await fetchAPI('deleteStatus', 'POST', { name: val });
-                if(result.success) {
-                    const statuses = await fetchAPI('getStatusList');
-                    keadaanOptions = statuses;
-                    updateFilterKeadaan();
-                    updateKeadaanSelect();
-                    if(currentPage) await loadPage(currentPage);
-                    alert('Keadaan dihapus');
-                } else {
-                    alert('Error: ' + result.error);
-                }
-            }
-            tutupModalHapusKeadaan();
-        }
-
-        function updateFilterKeadaan() {
-            allMenus.forEach(menu=>{
-                const filterSelect=document.getElementById(`keadaan${menu.id}`);
-                if(filterSelect){
-                    const cur=filterSelect.value;
-                    filterSelect.innerHTML='<option value="Semua">Semua</option>'+keadaanOptions.map(s=>`<option value="${s}">${s}</option>`).join('');
-                    if(keadaanOptions.includes(cur)) filterSelect.value=cur;
-                }
-            });
-        }
-
-        function bukaModalHapus(kode) {
-            itemToDelete=kode;
-            document.getElementById('hapusMessage').innerText='Hapus item ini?';
-            document.getElementById('modalHapus').style.display='flex';
-        }
-
-        function tutupModalHapus() {
-            document.getElementById('modalHapus').style.display='none';
-            itemToDelete=null;
-        }
-
-        async function konfirmasiHapus() {
-            if(itemToDelete){
-                const result = await fetchAPI('deleteDevice', 'POST', {
-                    menu_id: currentPage,
-                    kode: itemToDelete
                 });
-                if(result.success) {
-                    await loadPage(currentPage);
-                    alert('Perangkat berhasil dihapus');
-                } else {
-                    alert('Error: ' + result.error);
-                }
             }
-            tutupModalHapus();
         }
 
-        // ==================== REPORT FUNCTIONS (STAFF) ====================
-        let allDevicesGlobal = [];
-        let currentFilter = {
-            search: '',
-            keadaan: 'Semua'
-        };
+        function tolakPermintaan(index) {
+            const request = pendingRequests[index];
+            if (confirm(`Tolak permintaan barang "${request.namaBarang}"?`)) {
+                pendingRequests.splice(index, 1);
+                alert('Permintaan ditolak!');
+                renderVerifikasiPage();
+            }
+        }
 
-        async function loadReportPage() {
-            const content = document.getElementById('staffContent');
+        // ==================== FUNGSI UNTUK PEMIMPIN (DENGAN FILTER) ====================
+        async function loadPemimpinPage() {
+            const content = document.getElementById('pemimpinContent');
             
             const menus = await fetchAPI('getMenus');
             let allDevices = [];
@@ -1810,13 +2010,43 @@
                 allDevices = [...allDevices, ...devices];
             }
             
-            allDevicesGlobal = allDevices;
+            pemimpinAllDevices = allDevices;
             
-            renderReportContent(allDevices);
+            renderPemimpinContent(allDevices);
         }
 
-        function renderReportContent(devices) {
-            const content = document.getElementById('staffContent');
+        function filterPemimpinData() {
+            const searchValue = document.getElementById('pemimpinSearchInput')?.value.toLowerCase() || '';
+            const keadaanValue = document.getElementById('pemimpinKeadaanFilter')?.value || 'Semua';
+            
+            pemimpinCurrentFilter.search = searchValue;
+            pemimpinCurrentFilter.keadaan = keadaanValue;
+            
+            let filtered = [...pemimpinAllDevices];
+            
+            if (searchValue) {
+                filtered = filtered.filter(device => 
+                    (device.namaBarang && device.namaBarang.toLowerCase().includes(searchValue)) ||
+                    (device.kode && device.kode.toLowerCase().includes(searchValue)) ||
+                    (device.merk && device.merk.toLowerCase().includes(searchValue)) ||
+                    (device.type && device.type.toLowerCase().includes(searchValue))
+                );
+            }
+            
+            if (keadaanValue !== 'Semua') {
+                filtered = filtered.filter(device => device.keadaan === keadaanValue);
+            }
+            
+            renderPemimpinContent(filtered);
+        }
+
+        function resetPemimpinFilter() {
+            pemimpinCurrentFilter = { search: '', keadaan: 'Semua' };
+            renderPemimpinContent(pemimpinAllDevices);
+        }
+
+        function renderPemimpinContent(devices) {
+            const content = document.getElementById('pemimpinContent');
             
             const totalDevices = devices.length;
             const baikCount = devices.filter(d => d.keadaan === 'Baik').length;
@@ -1830,8 +2060,8 @@
             });
             const tahunData = Array.from(tahunMap.entries()).sort((a,b) => a[0] - b[0]);
             
-            const filterInfo = currentFilter.search || currentFilter.keadaan !== 'Semua' 
-                ? `Menampilkan ${devices.length} dari ${allDevicesGlobal.length} data` 
+            const filterInfo = pemimpinCurrentFilter.search || pemimpinCurrentFilter.keadaan !== 'Semua' 
+                ? `Menampilkan ${devices.length} dari ${pemimpinAllDevices.length} data` 
                 : `Total ${devices.length} data`;
             
             const html = `
@@ -1877,39 +2107,43 @@
                         <p>Daftar lengkap seluruh perangkat dalam inventaris</p>
                     </div>
                     
-                    <div class="detail-filter-bar">
-                        <div class="filter-left">
-                            <div class="filter-item">
+                    <!-- FILTER BAR UNTUK PEMIMPIN -->
+                    <div class="pemimpin-filter-bar">
+                        <div class="pemimpin-filter-left">
+                            <div class="pemimpin-filter-item">
                                 <label><i class="fas fa-filter"></i> Keadaan:</label>
-                                <select id="reportKeadaanFilter" onchange="filterReportData()">
-                                    <option value="Semua" ${currentFilter.keadaan === 'Semua' ? 'selected' : ''}>Semua</option>
-                                    ${keadaanOptions.map(k => `<option value="${k}" ${currentFilter.keadaan === k ? 'selected' : ''}>${k}</option>`).join('')}
+                                <select id="pemimpinKeadaanFilter" onchange="filterPemimpinData()">
+                                    <option value="Semua" ${pemimpinCurrentFilter.keadaan === 'Semua' ? 'selected' : ''}>Semua</option>
+                                    ${keadaanOptions.map(k => `<option value="${k}" ${pemimpinCurrentFilter.keadaan === k ? 'selected' : ''}>${k}</option>`).join('')}
                                 </select>
                             </div>
-                            <div class="search-box">
+                            <div class="pemimpin-search-box">
                                 <i class="fas fa-search"></i>
-                                <input type="text" id="reportSearchInput" placeholder="Cari nama barang, kode, merk..." onkeyup="filterReportData()" value="${currentFilter.search}">
+                                <input type="text" id="pemimpinSearchInput" placeholder="Cari kode, nama, merk, type..." onkeyup="filterPemimpinData()" value="${pemimpinCurrentFilter.search}">
                             </div>
-                            <button class="btn-reset-filter" onclick="resetReportFilter()">
+                            <button class="btn-reset-filter" onclick="resetPemimpinFilter()">
                                 <i class="fas fa-undo-alt"></i> Reset
                             </button>
                         </div>
-                        <div class="filter-info">
+                        <div class="pemimpin-filter-info">
                             <i class="fas fa-info-circle"></i> ${filterInfo}
                         </div>
                     </div>
                     
                     <div class="report-actions">
-                        <button class="btn-primary btn-print" onclick="printOnlyDetail()">
-                            <i class="fas fa-print"></i> Cetak Halaman Ini
+                        <button class="btn-primary btn-print-full" onclick="printFullReportPemimpin()">
+                            <i class="fas fa-print"></i> Cetak Full Report
                         </button>
-                        <button class="btn-primary btn-export" onclick="exportToExcel()">
+                        <button class="btn-primary btn-print" onclick="printOnlyDetailPemimpin()">
+                            <i class="fas fa-print"></i> Cetak Detail Saja
+                        </button>
+                        <button class="btn-primary btn-export" onclick="exportToExcelPemimpin()">
                             <i class="fas fa-file-excel"></i> Export Excel
                         </button>
                     </div>
                     
                     <div class="table-box">
-                        <table id="reportTable">
+                        <table id="reportTablePemimpin">
                             <thead>
                                 <tr>
                                     <th>No</th>
@@ -1993,52 +2227,44 @@
             }, 100);
         }
 
-        function filterReportData() {
-            const searchValue = document.getElementById('reportSearchInput')?.value.toLowerCase() || '';
-            const keadaanValue = document.getElementById('reportKeadaanFilter')?.value || 'Semua';
-            
-            currentFilter.search = searchValue;
-            currentFilter.keadaan = keadaanValue;
-            
-            let filtered = [...allDevicesGlobal];
-            
-            if (searchValue) {
-                filtered = filtered.filter(device => 
-                    (device.namaBarang && device.namaBarang.toLowerCase().includes(searchValue)) ||
-                    (device.kode && device.kode.toLowerCase().includes(searchValue)) ||
-                    (device.merk && device.merk.toLowerCase().includes(searchValue)) ||
-                    (device.type && device.type.toLowerCase().includes(searchValue))
-                );
-            }
-            
-            if (keadaanValue !== 'Semua') {
-                filtered = filtered.filter(device => device.keadaan === keadaanValue);
-            }
-            
-            renderReportContent(filtered);
-        }
-
-        function resetReportFilter() {
-            currentFilter = { search: '', keadaan: 'Semua' };
-            renderReportContent(allDevicesGlobal);
-        }
-
-        // ========== FUNGSI PRINT YANG DIPERBAIKI - TANPA MEMBUKA TAB BARU ==========
-        function printOnlyDetail() {
-            // Tambahkan class khusus untuk mode print detail
-            document.body.classList.add('print-detail-mode');
-            
-            // Cetak halaman (tanpa membuka tab baru)
+        function printFullReportPemimpin() {
             window.print();
-            
-            // Hapus class setelah print selesai atau dibatalkan
-            setTimeout(() => {
-                document.body.classList.remove('print-detail-mode');
-            }, 500);
         }
 
-        function exportToExcel() {
-            const table = document.getElementById('reportTable');
+        function printOnlyDetailPemimpin() {
+            const originalTitle = document.title;
+            document.title = 'Laporan Detail Perangkat';
+            
+            const printContent = document.getElementById('reportTablePemimpin').cloneNode(true);
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Laporan Detail Perangkat</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            table { width: 100%; border-collapse: collapse; }
+                            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                            th { background: #f5f5f5; }
+                            .badge { padding: 4px 12px; border-radius: 30px; font-size: 12px; color: white; display: inline-block; }
+                            .badge.baik { background: #16a34a; }
+                            .badge.rusak { background: #dc2626; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>Laporan Detail Perangkat</h2>
+                        <p>Periode: ${new Date().toLocaleDateString('id-ID')}</p>
+                        ${printContent.outerHTML}
+                        <script>window.onload = function() { window.print(); window.onafterprint = function() { window.close(); }; };<\/script>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            document.title = originalTitle;
+        }
+
+        function exportToExcelPemimpin() {
+            const table = document.getElementById('reportTablePemimpin');
             if (!table) return;
             
             let html = table.outerHTML;
@@ -2051,14 +2277,174 @@
             URL.revokeObjectURL(url);
         }
 
-        function escapeHtml(str) {
-            if (!str) return '-';
-            return str.replace(/[&<>]/g, function(m) {
-                if (m === '&') return '&amp;';
-                if (m === '<') return '&lt;';
-                if (m === '>') return '&gt;';
-                return m;
+        // ==================== FUNGSI UNTUK STAFF (DASHBOARD FORM) ====================
+        function loadStaffDashboard() {
+            const content = document.getElementById('staffContent');
+            
+            const html = `
+                <div class="report-container">
+                    <div class="report-header">
+                        <h2><i class="fas fa-box-open"></i> Form Pengajuan Barang Baru</h2>
+                        <p>Silahkan isi form di bawah ini untuk mengajukan penambahan barang inventaris</p>
+                    </div>
+                    
+                    <div class="report-container" style="background: #f8fafc;">
+                        <div style="text-align: center; padding: 30px;">
+                            <i class="fas fa-plus-circle" style="font-size: 4rem; color: #7c3aed;"></i>
+                            <h3 style="margin: 20px 0;">Ajukan Barang Baru</h3>
+                            <p>Pengajuan Anda akan diverifikasi oleh Admin sebelum ditambahkan ke inventaris.</p>
+                            <button class="btn-primary" onclick="bukaModalPermintaan()" style="margin-top: 20px;">
+                                <i class="fas fa-paper-plane"></i> Buat Pengajuan Baru
+                            </button>
+                        </div>
+                    </div>
+                    
+                    ${pendingRequests.length > 0 ? `
+                    <div class="report-container">
+                        <div class="report-header">
+                            <h2><i class="fas fa-history"></i> Riwayat Pengajuan</h2>
+                            <p>Daftar pengajuan barang yang telah Anda kirim</p>
+                        </div>
+                        <div class="table-box">
+                            </table>
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Kode Barang</th>
+                                        <th>Nama Barang</th>
+                                        <th>Merk</th>
+                                        <th>Type</th>
+                                        <th>Jumlah</th>
+                                        <th>Status</th>
+                                        <th>Tanggal</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${pendingRequests.map((req, idx) => `
+                                        <tr>
+                                            <td>${idx + 1}</td>
+                                            <td>${escapeHtml(req.kode)}</td>
+                                            <td>${escapeHtml(req.namaBarang)}</td>
+                                            <td>${escapeHtml(req.merk)}</td>
+                                            <td>${escapeHtml(req.type)}</td>
+                                            <td>${req.jumlah}</td>
+                                            <td><span class="badge pending">Pending</span></td>
+                                            <td>${req.tanggal || '-'}</td>
+                                            <td class="aksi-icons">
+                                                <button class="btn-icon btn-edit" onclick="editPendingRequest(${idx})" title="Edit">
+                                                    <i class="fas fa-edit"></i> Edit
+                                                </button>
+                                                <button class="btn-icon btn-delete" onclick="hapusPendingRequest(${idx})" title="Hapus">
+                                                    <i class="fas fa-trash-alt"></i> Hapus
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            content.innerHTML = html;
+        }
+
+        // ==================== FUNGSI UMUM ====================
+        function bukaModalKelolaNavbar() {
+            const hapusSelect=document.getElementById('hapusMenuSelect');
+            hapusSelect.innerHTML='<option value="">Pilih menu</option>';
+            allMenus.forEach(m=>{
+                const opt=document.createElement('option');
+                opt.value=m.id;
+                opt.text=m.name;
+                hapusSelect.appendChild(opt);
             });
+            document.getElementById('daftarMenuContainer').innerHTML=allMenus.length===0?'<div style="text-align:center;padding:20px;">Belum ada menu</div>':allMenus.map(m=>`<div class="navbar-item"><span>${m.name}</span></div>`).join('');
+            document.getElementById('menuBaruInput').value='';
+            document.getElementById('modalKelolaNavbar').style.display='flex';
+        }
+
+        function tutupModalKelolaNavbar() {
+            document.getElementById('modalKelolaNavbar').style.display='none';
+        }
+
+        async function tambahMenu() {
+            const name=document.getElementById('menuBaruInput').value.trim();
+            if(!name){
+                alert('Masukkan nama menu');
+                return;
+            }
+            if(allMenus.some(m=>m.name.toLowerCase()===name.toLowerCase())){
+                alert('Menu sudah ada');
+                return;
+            }
+            
+            const id=name.toLowerCase().replace(/\s+/g,'');
+            const result = await fetchAPI('addMenu', 'POST', { id: id, name: name });
+            
+            if(result.success) {
+                await loadMenus();
+                bukaModalKelolaNavbar();
+                alert(`Menu "${name}" ditambahkan`);
+            } else {
+                alert('Error: ' + result.error);
+            }
+        }
+
+        async function hapusMenu() {
+            const id=document.getElementById('hapusMenuSelect').value;
+            if(!id){
+                alert('Pilih menu');
+                return;
+            }
+            const menu=allMenus.find(m=>m.id===id);
+            if(!menu) return;
+            
+            if(dataStore[id] && dataStore[id].length>0){
+                alert(`Menu "${menu.name}" memiliki data, hapus data dulu`);
+                return;
+            }
+            
+            if(confirm(`Hapus menu "${menu.name}"?`)){
+                const result = await fetchAPI('deleteMenu', 'POST', { id: id });
+                if(result.success) {
+                    await loadMenus();
+                    bukaModalKelolaNavbar();
+                    alert(`Menu "${menu.name}" dihapus`);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            }
+        }
+
+        function bukaModalHapus(kode) {
+            itemToDelete=kode;
+            document.getElementById('hapusMessage').innerText='Hapus item ini?';
+            document.getElementById('modalHapus').style.display='flex';
+        }
+
+        function tutupModalHapus() {
+            document.getElementById('modalHapus').style.display='none';
+            itemToDelete=null;
+        }
+
+        async function konfirmasiHapus() {
+            if(itemToDelete){
+                const result = await fetchAPI('deleteDevice', 'POST', {
+                    menu_id: currentPage,
+                    kode: itemToDelete
+                });
+                if(result.success) {
+                    await loadPage(currentPage);
+                    alert('Perangkat berhasil dihapus');
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            }
+            tutupModalHapus();
         }
 
         function togglePassword() {
@@ -2080,27 +2466,42 @@
             const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
             
-            if (username === 'admin' && password === 'admin123') {
-                currentUser = 'admin';
-                document.getElementById('loginPage').classList.add('hidden');
-                document.getElementById('dashboardPage').classList.remove('hidden');
-                document.getElementById('staffDashboardPage').classList.add('hidden');
-                loadMenus();
-            } else if (username === 'staff' && password === 'staff123') {
-                currentUser = 'staff';
-                document.getElementById('loginPage').classList.add('hidden');
-                document.getElementById('dashboardPage').classList.add('hidden');
-                document.getElementById('staffDashboardPage').classList.remove('hidden');
-                loadReportPage();
-            } else {
-                document.getElementById('loginError').style.display = 'block';
-            }
+            // Panggil API login
+            fetchAPI('login', 'POST', { username: username, password: password }).then(result => {
+                if (result.success) {
+                    const role = result.user.role;
+                    currentUser = role;
+                    
+                    if (role === 'admin') {
+                        document.getElementById('loginPage').classList.add('hidden');
+                        document.getElementById('dashboardPage').classList.remove('hidden');
+                        document.getElementById('staffDashboardPage').classList.add('hidden');
+                        document.getElementById('pemimpinDashboardPage').classList.add('hidden');
+                        loadMenus();
+                    } else if (role === 'pemimpin') {
+                        document.getElementById('loginPage').classList.add('hidden');
+                        document.getElementById('dashboardPage').classList.add('hidden');
+                        document.getElementById('staffDashboardPage').classList.add('hidden');
+                        document.getElementById('pemimpinDashboardPage').classList.remove('hidden');
+                        loadPemimpinPage();
+                    } else if (role === 'staff') {
+                        document.getElementById('loginPage').classList.add('hidden');
+                        document.getElementById('dashboardPage').classList.add('hidden');
+                        document.getElementById('staffDashboardPage').classList.remove('hidden');
+                        document.getElementById('pemimpinDashboardPage').classList.add('hidden');
+                        loadStaffDashboard();
+                    }
+                } else {
+                    document.getElementById('loginError').style.display = 'block';
+                }
+            });
         }
 
         function logout() {
             if (confirm('Logout?')) {
                 document.getElementById('dashboardPage').classList.add('hidden');
                 document.getElementById('staffDashboardPage').classList.add('hidden');
+                document.getElementById('pemimpinDashboardPage').classList.add('hidden');
                 document.getElementById('loginPage').classList.remove('hidden');
                 document.getElementById('loginForm').reset();
                 document.getElementById('loginError').style.display = 'none';
@@ -2108,7 +2509,18 @@
                 dataStore = {};
                 currentPage = null;
                 currentUser = null;
+                currentVerifikasiPage = 'inventaris';
             }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '-';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
         }
     </script>
 </body>

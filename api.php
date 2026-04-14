@@ -17,6 +17,11 @@ $action = isset($_GET['action']) ? $_GET['action'] : '';
 
 try {
     switch($action) {
+        // ==================== AUTHENTICATION ====================
+        case 'login':
+            login();
+            break;
+            
         // ==================== MENU MANAGEMENT ====================
         case 'getMenus':
             getMenus();
@@ -53,20 +58,38 @@ try {
             deleteStatus();
             break;
             
-        // ==================== REPORT ====================
-        case 'getAllDevices':
-            getAllDevices();
-            break;
-        case 'getStatistics':
-            getStatistics();
-            break;
-            
         default:
             echo json_encode(['success' => false, 'error' => 'Aksi tidak ditemukan']);
             break;
     }
 } catch(Exception $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+}
+
+// ==================== AUTHENTICATION ====================
+function login() {
+    global $conn;
+    $data = json_decode(file_get_contents('php://input'), true);
+    $username = $data['username'] ?? '';
+    $password = $data['password'] ?? '';
+    
+    $stmt = $conn->prepare("SELECT id, username, role FROM users WHERE username = ? AND password = MD5(?)");
+    $stmt->bind_param("ss", $username, $password);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    
+    if ($user = $result->fetch_assoc()) {
+        echo json_encode([
+            'success' => true,
+            'user' => [
+                'id' => $user['id'],
+                'username' => $user['username'],
+                'role' => $user['role']
+            ]
+        ]);
+    } else {
+        echo json_encode(['success' => false, 'error' => 'Username atau password salah']);
+    }
 }
 
 // ==================== MENU FUNCTIONS ====================
@@ -176,6 +199,7 @@ function addDevice() {
     $keadaan = $data['keadaan'];
     $sumber = $data['sumber'];
     $tahun = !empty($data['tahun']) ? $data['tahun'] : null;
+    $catatan = isset($data['catatan']) ? $data['catatan'] : null;
     
     $check = $conn->prepare("SELECT id FROM devices WHERE menu_id = ? AND kode_barang = ?");
     $check->bind_param("ss", $menuId, $kode);
@@ -188,9 +212,9 @@ function addDevice() {
     }
     
     $stmt = $conn->prepare("INSERT INTO devices 
-        (menu_id, kode_barang, nama_barang, merk, type, jumlah, keadaan, sumber, tahun) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-    $stmt->bind_param("sssssisss", $menuId, $kode, $namaBarang, $merk, $type, $jumlah, $keadaan, $sumber, $tahun);
+        (menu_id, kode_barang, nama_barang, merk, type, jumlah, keadaan, sumber, tahun, catatan) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmt->bind_param("sssssissss", $menuId, $kode, $namaBarang, $merk, $type, $jumlah, $keadaan, $sumber, $tahun, $catatan);
     
     if($stmt->execute()) {
         echo json_encode(['success' => true, 'message' => 'Perangkat berhasil ditambahkan']);
@@ -213,6 +237,7 @@ function updateDevice() {
     $keadaan = $data['keadaan'];
     $sumber = $data['sumber'];
     $tahun = !empty($data['tahun']) ? $data['tahun'] : null;
+    $catatan = isset($data['catatan']) ? $data['catatan'] : null;
     
     if($oldKode !== $newKode) {
         $check = $conn->prepare("SELECT id FROM devices WHERE menu_id = ? AND kode_barang = ?");
@@ -234,10 +259,11 @@ function updateDevice() {
         jumlah = ?, 
         keadaan = ?, 
         sumber = ?, 
-        tahun = ? 
+        tahun = ?,
+        catatan = ?
         WHERE menu_id = ? AND kode_barang = ?");
-    $stmt->bind_param("ssssisssss", 
-        $newKode, $namaBarang, $merk, $type, $jumlah, $keadaan, $sumber, $tahun, $menuId, $oldKode);
+    $stmt->bind_param("ssssissssss", 
+        $newKode, $namaBarang, $merk, $type, $jumlah, $keadaan, $sumber, $tahun, $catatan, $menuId, $oldKode);
     
     if($stmt->execute()) {
         echo json_encode(['success' => true, 'message' => 'Perangkat berhasil diupdate']);
@@ -263,7 +289,7 @@ function deleteDevice() {
     }
 }
 
-// ==================== STATUS FUNCTIONS (KEADAAN) ====================
+// ==================== STATUS FUNCTIONS ====================
 function getStatusList() {
     global $conn;
     $result = $conn->query("SELECT status_name as name FROM status_list ORDER BY id");
@@ -322,69 +348,5 @@ function deleteStatus() {
     } else {
         echo json_encode(['success' => false, 'error' => $conn->error]);
     }
-}
-
-// ==================== REPORT FUNCTIONS ====================
-function getAllDevices() {
-    global $conn;
-    $result = $conn->query("
-        SELECT 
-            d.kode_barang as kode,
-            d.nama_barang as namaBarang,
-            d.merk,
-            d.type,
-            d.jumlah,
-            d.keadaan,
-            d.sumber,
-            d.tahun,
-            m.menu_name as menu
-        FROM devices d 
-        JOIN menus m ON d.menu_id = m.menu_id 
-        ORDER BY d.created_at DESC
-    ");
-    
-    $devices = [];
-    while($row = $result->fetch_assoc()) {
-        $devices[] = $row;
-    }
-    echo json_encode($devices);
-}
-
-function getStatistics() {
-    global $conn;
-    
-    $result = $conn->query("SELECT COUNT(*) as total_item, SUM(jumlah) as total_unit FROM devices");
-    $total = $result->fetch_assoc();
-    
-    $byKeadaan = [];
-    $result = $conn->query("SELECT keadaan, COUNT(*) as jumlah_item, SUM(jumlah) as total_unit FROM devices GROUP BY keadaan");
-    while($row = $result->fetch_assoc()) {
-        $byKeadaan[] = $row;
-    }
-    
-    $byMenu = [];
-    $result = $conn->query("
-        SELECT m.menu_name as menu, COUNT(d.id) as jumlah_item, COALESCE(SUM(d.jumlah), 0) as total_unit 
-        FROM menus m
-        LEFT JOIN devices d ON m.menu_id = d.menu_id 
-        GROUP BY m.menu_id
-    ");
-    while($row = $result->fetch_assoc()) {
-        $byMenu[] = $row;
-    }
-    
-    $byTahun = [];
-    $result = $conn->query("SELECT tahun, COUNT(*) as jumlah_item, SUM(jumlah) as total_unit FROM devices WHERE tahun IS NOT NULL GROUP BY tahun ORDER BY tahun DESC");
-    while($row = $result->fetch_assoc()) {
-        $byTahun[] = $row;
-    }
-    
-    echo json_encode([
-        'total_item' => $total['total_item'],
-        'total_unit' => $total['total_unit'],
-        'byKeadaan' => $byKeadaan,
-        'byMenu' => $byMenu,
-        'byTahun' => $byTahun
-    ]);
 }
 ?>
