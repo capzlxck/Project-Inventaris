@@ -925,6 +925,7 @@
             padding: 6px 16px;
             border: 1px solid #cbd5e1;
             min-width: 250px;
+            flex: 1;
         }
         .pemimpin-search-box i {
             color: #94a3b8;
@@ -1003,14 +1004,6 @@
             background: #059669;
         }
 
-        .btn-print {
-            background: #3b82f6;
-            margin-right: 10px;
-        }
-        .btn-print:hover {
-            background: #2563eb;
-        }
-
         .btn-export {
             background: #f59e0b;
         }
@@ -1065,7 +1058,7 @@
         
         /* ========== PRINT STYLES ========== */
         @media print {
-            .logout-btn, .btn-print-full, .btn-print, .btn-export, .btn-primary, 
+            .logout-btn, .btn-print-full, .btn-export, .btn-primary, 
             .filter-bar, .sidebar, .staff-header button, .pemimpin-header button,
             .pemimpin-filter-bar, .report-actions, .btn-reset-filter,
             .staff-header .logout-btn, .pemimpin-header .logout-btn, .btn-tambah-menu,
@@ -1223,6 +1216,32 @@
         .nav-verifikasi .active {
             background: rgba(255, 255, 255, 0.2);
         }
+
+        /* Tab Navigation untuk Staff */
+        .staff-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        .staff-tab {
+            padding: 10px 20px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .staff-tab.active {
+            background: #7c3aed;
+            color: white;
+        }
+        .staff-tab:hover:not(.active) {
+            background: #e2e8f0;
+        }
     </style>
 </head>
 <body>
@@ -1335,8 +1354,8 @@
             <div style="display: flex; align-items: center; gap: 15px;">
                 <img src="logo uniska.png" alt="Logo" style="width: 50px; height: auto;" onerror="this.src='https://via.placeholder.com/50x50/6d3a77/ffffff?text=UNISKA'">
                 <div>
-                    <h1>Pengajuan Inventaris Baru</h1>
-                    <p style="color: #666; font-size: 14px;">Universitas Uniska - Form Pengajuan Barang</p>
+                    <h1>Pengajuan & Data Inventaris</h1>
+                    <p style="color: #666; font-size: 14px;">Universitas Uniska - Form Pengajuan & Daftar Barang</p>
                 </div>
             </div>
             <button class="logout-btn" style="background: #dc2626; width: auto; padding: 10px 20px;" onclick="logout()">
@@ -1346,7 +1365,7 @@
         <div class="staff-content" id="staffContent">
             <div style="text-align: center; padding: 50px;">
                 <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: #7c3aed;"></i>
-                <p>Memuat form pengajuan...</p>
+                <p>Memuat data...</p>
             </div>
         </div>
     </div>
@@ -1416,6 +1435,9 @@
         // ==================== DATA STRUCTURE ====================
         let allMenus = [];
         let dataStore = {};
+        let allDevicesGlobal = []; // Untuk menyimpan semua data dari database
+        let staffCurrentTab = 'pengajuan'; // 'pengajuan' or 'list'
+        let staffAllDevices = []; // Data dari database untuk staff
         // HANYA BAIK DAN RUSAK
         let keadaanOptions = ['Baik', 'Rusak'];
         let currentPage = null;
@@ -1428,6 +1450,7 @@
             search: '',
             keadaan: 'Semua'
         };
+        let pemimpinFilterTimeout = null;
         const pageTitles = {};
         const pageDisplayNames = {};
 
@@ -1552,7 +1575,7 @@
                         </thead>
                         <tbody>
                             ${pendingRequests.map((req, idx) => `
-                                <tr>
+                                <td>
                                     <td>${idx + 1}</td>
                                     <td>${escapeHtml(req.kode)}</td>
                                     <td>${escapeHtml(req.namaBarang)}</td>
@@ -1844,12 +1867,31 @@
                 await loadPage(currentPage);
                 tutupModal();
                 alert(result.message);
+                // Refresh data untuk staff
+                await loadAllDevicesForStaff();
+                if (currentUser === 'staff') {
+                    loadStaffDashboard();
+                }
+                // Refresh data untuk pemimpin
+                if (currentUser === 'pemimpin') {
+                    await loadPemimpinPage();
+                }
             } else {
                 alert('Error: ' + result.error);
             }
         }
 
         // ==================== FUNGSI UNTUK STAFF ====================
+        async function loadAllDevicesForStaff() {
+            const menus = await fetchAPI('getMenus');
+            let allDevices = [];
+            for (const menu of menus) {
+                const devices = await fetchAPI('getDevices', 'GET', { menu_id: menu.id });
+                allDevices = [...allDevices, ...devices];
+            }
+            staffAllDevices = allDevices;
+        }
+
         function bukaModalPermintaan(editIndex = null) {
             if (editIndex !== null) {
                 // Mode Edit
@@ -1982,6 +2024,15 @@
                         alert('Permintaan diterima dan barang telah ditambahkan ke inventaris!');
                         renderVerifikasiPage();
                         if (currentPage) loadPage(currentPage);
+                        // Refresh staff data
+                        loadAllDevicesForStaff();
+                        if (currentUser === 'staff') {
+                            loadStaffDashboard();
+                        }
+                        // Refresh pemimpin data
+                        if (currentUser === 'pemimpin') {
+                            loadPemimpinPage();
+                        }
                     } else {
                         alert('Error: ' + result.error);
                     }
@@ -1998,7 +2049,7 @@
             }
         }
 
-        // ==================== FUNGSI UNTUK PEMIMPIN (DENGAN FILTER) ====================
+        // ==================== FUNGSI UNTUK PEMIMPIN (DENGAN FILTER YANG DIREFACTOR) ====================
         async function loadPemimpinPage() {
             const content = document.getElementById('pemimpinContent');
             
@@ -2015,7 +2066,8 @@
             renderPemimpinContent(allDevices);
         }
 
-        function filterPemimpinData() {
+        // Fungsi untuk melakukan filter tanpa render ulang yang menyebabkan kehilangan fokus
+        function applyPemimpinFilter() {
             const searchValue = document.getElementById('pemimpinSearchInput')?.value.toLowerCase() || '';
             const keadaanValue = document.getElementById('pemimpinKeadaanFilter')?.value || 'Semua';
             
@@ -2037,12 +2089,70 @@
                 filtered = filtered.filter(device => device.keadaan === keadaanValue);
             }
             
-            renderPemimpinContent(filtered);
+            // Update tabel tanpa merender ulang seluruh halaman
+            updatePemimpinTable(filtered);
+            updatePemimpinFilterInfo(filtered.length);
+        }
+
+        // Fungsi untuk update tabel saja (tanpa re-render seluruh halaman)
+        function updatePemimpinTable(devices) {
+            const tbody = document.getElementById('pemimpinTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = devices.map((device, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${escapeHtml(device.namaBarang)}</td>
+                    <td>${escapeHtml(device.kode)}</td>
+                    <td>${escapeHtml(device.merk)}</td>
+                    <td>${escapeHtml(device.type)}</td>
+                    <td>${device.jumlah}</td>
+                    <td><span class="badge ${device.keadaan === 'Baik' ? 'baik' : 'rusak'}">${device.keadaan}</span></td>
+                    <td>${escapeHtml(device.sumber)}</td>
+                    <td>${device.tahun || '-'}</td>
+                </tr>
+            `).join('');
+            
+            if (devices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="no-data">Belum ada data perangkat.</td></tr>';
+            }
+        }
+
+        function updatePemimpinFilterInfo(filteredCount) {
+            const infoEl = document.getElementById('pemimpinFilterInfo');
+            if (infoEl) {
+                const infoText = pemimpinCurrentFilter.search || pemimpinCurrentFilter.keadaan !== 'Semua' 
+                    ? `Menampilkan ${filteredCount} dari ${pemimpinAllDevices.length} data` 
+                    : `Total ${filteredCount} data`;
+                infoEl.innerHTML = `<i class="fas fa-info-circle"></i> ${infoText}`;
+            }
+        }
+
+        // Fungsi filter dengan debounce untuk search input
+        function filterPemimpinDataDebounced() {
+            // Clear timeout sebelumnya
+            if (pemimpinFilterTimeout) {
+                clearTimeout(pemimpinFilterTimeout);
+            }
+            // Set timeout baru
+            pemimpinFilterTimeout = setTimeout(() => {
+                applyPemimpinFilter();
+            }, 300); // Delay 300ms untuk menghindari terlalu banyak filter
+        }
+
+        // Fungsi filter langsung untuk select (tanpa debounce)
+        function filterPemimpinDataDirect() {
+            applyPemimpinFilter();
         }
 
         function resetPemimpinFilter() {
             pemimpinCurrentFilter = { search: '', keadaan: 'Semua' };
-            renderPemimpinContent(pemimpinAllDevices);
+            // Reset input values
+            const searchInput = document.getElementById('pemimpinSearchInput');
+            const keadaanSelect = document.getElementById('pemimpinKeadaanFilter');
+            if (searchInput) searchInput.value = '';
+            if (keadaanSelect) keadaanSelect.value = 'Semua';
+            applyPemimpinFilter();
         }
 
         function renderPemimpinContent(devices) {
@@ -2112,20 +2222,20 @@
                         <div class="pemimpin-filter-left">
                             <div class="pemimpin-filter-item">
                                 <label><i class="fas fa-filter"></i> Keadaan:</label>
-                                <select id="pemimpinKeadaanFilter" onchange="filterPemimpinData()">
+                                <select id="pemimpinKeadaanFilter" onchange="filterPemimpinDataDirect()">
                                     <option value="Semua" ${pemimpinCurrentFilter.keadaan === 'Semua' ? 'selected' : ''}>Semua</option>
                                     ${keadaanOptions.map(k => `<option value="${k}" ${pemimpinCurrentFilter.keadaan === k ? 'selected' : ''}>${k}</option>`).join('')}
                                 </select>
                             </div>
                             <div class="pemimpin-search-box">
                                 <i class="fas fa-search"></i>
-                                <input type="text" id="pemimpinSearchInput" placeholder="Cari kode, nama, merk, type..." onkeyup="filterPemimpinData()" value="${pemimpinCurrentFilter.search}">
+                                <input type="text" id="pemimpinSearchInput" placeholder="Cari kode, nama, merk, type..." oninput="filterPemimpinDataDebounced()" value="${pemimpinCurrentFilter.search.replace(/"/g, '&quot;')}">
                             </div>
                             <button class="btn-reset-filter" onclick="resetPemimpinFilter()">
                                 <i class="fas fa-undo-alt"></i> Reset
                             </button>
                         </div>
-                        <div class="pemimpin-filter-info">
+                        <div class="pemimpin-filter-info" id="pemimpinFilterInfo">
                             <i class="fas fa-info-circle"></i> ${filterInfo}
                         </div>
                     </div>
@@ -2133,9 +2243,6 @@
                     <div class="report-actions">
                         <button class="btn-primary btn-print-full" onclick="printFullReportPemimpin()">
                             <i class="fas fa-print"></i> Cetak Full Report
-                        </button>
-                        <button class="btn-primary btn-print" onclick="printOnlyDetailPemimpin()">
-                            <i class="fas fa-print"></i> Cetak Detail Saja
                         </button>
                         <button class="btn-primary btn-export" onclick="exportToExcelPemimpin()">
                             <i class="fas fa-file-excel"></i> Export Excel
@@ -2157,7 +2264,7 @@
                                     <th>Tahun</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="pemimpinTableBody">
                                 ${devices.map((device, idx) => `
                                     <tr>
                                         <td>${idx + 1}</td>
@@ -2180,7 +2287,22 @@
             
             content.innerHTML = html;
             
+            // Re-attach event listeners setelah render ulang
             setTimeout(() => {
+                const searchInput = document.getElementById('pemimpinSearchInput');
+                if (searchInput) {
+                    // Simpan nilai saat ini
+                    const currentValue = pemimpinCurrentFilter.search;
+                    searchInput.value = currentValue;
+                    // Pastikan event listener terpasang
+                    searchInput.oninput = filterPemimpinDataDebounced;
+                }
+                
+                const keadaanSelect = document.getElementById('pemimpinKeadaanFilter');
+                if (keadaanSelect) {
+                    keadaanSelect.onchange = filterPemimpinDataDirect;
+                }
+                
                 const ctxStatus = document.getElementById('statusChart');
                 if (ctxStatus) {
                     new Chart(ctxStatus, {
@@ -2224,50 +2346,20 @@
                         }
                     });
                 }
-            }, 100);
+            }, 50);
         }
 
         function printFullReportPemimpin() {
             window.print();
         }
 
-        function printOnlyDetailPemimpin() {
-            const originalTitle = document.title;
-            document.title = 'Laporan Detail Perangkat';
-            
-            const printContent = document.getElementById('reportTablePemimpin').cloneNode(true);
-            const printWindow = window.open('', '_blank');
-            printWindow.document.write(`
-                <html>
-                    <head>
-                        <title>Laporan Detail Perangkat</title>
-                        <style>
-                            body { font-family: Arial, sans-serif; padding: 20px; }
-                            table { width: 100%; border-collapse: collapse; }
-                            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-                            th { background: #f5f5f5; }
-                            .badge { padding: 4px 12px; border-radius: 30px; font-size: 12px; color: white; display: inline-block; }
-                            .badge.baik { background: #16a34a; }
-                            .badge.rusak { background: #dc2626; }
-                        </style>
-                    </head>
-                    <body>
-                        <h2>Laporan Detail Perangkat</h2>
-                        <p>Periode: ${new Date().toLocaleDateString('id-ID')}</p>
-                        ${printContent.outerHTML}
-                        <script>window.onload = function() { window.print(); window.onafterprint = function() { window.close(); }; };<\/script>
-                    </body>
-                </html>
-            `);
-            printWindow.document.close();
-            document.title = originalTitle;
-        }
-
         function exportToExcelPemimpin() {
             const table = document.getElementById('reportTablePemimpin');
             if (!table) return;
             
-            let html = table.outerHTML;
+            // Clone table untuk export agar tidak mengganggu tampilan
+            const cloneTable = table.cloneNode(true);
+            let html = cloneTable.outerHTML;
             const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
             const link = document.createElement('a');
             const url = URL.createObjectURL(blob);
@@ -2277,17 +2369,37 @@
             URL.revokeObjectURL(url);
         }
 
-        // ==================== FUNGSI UNTUK STAFF (DASHBOARD FORM) ====================
-        function loadStaffDashboard() {
+        // ==================== FUNGSI UNTUK STAFF (DASHBOARD FORM + LIST BARANG) ====================
+        function switchStaffTab(tab) {
+            staffCurrentTab = tab;
+            loadStaffDashboard();
+        }
+
+        async function loadStaffDashboard() {
             const content = document.getElementById('staffContent');
+            
+            // Load all devices dari database jika belum ada
+            if (staffAllDevices.length === 0) {
+                await loadAllDevicesForStaff();
+            }
             
             const html = `
                 <div class="report-container">
                     <div class="report-header">
-                        <h2><i class="fas fa-box-open"></i> Form Pengajuan Barang Baru</h2>
-                        <p>Silahkan isi form di bawah ini untuk mengajukan penambahan barang inventaris</p>
+                        <h2><i class="fas fa-box-open"></i> Dashboard Staff</h2>
+                        <p>Silahkan pilih menu di bawah ini</p>
                     </div>
                     
+                    <div class="staff-tabs">
+                        <button class="staff-tab ${staffCurrentTab === 'pengajuan' ? 'active' : ''}" onclick="switchStaffTab('pengajuan')">
+                            <i class="fas fa-paper-plane"></i> Pengajuan Barang
+                        </button>
+                        <button class="staff-tab ${staffCurrentTab === 'list' ? 'active' : ''}" onclick="switchStaffTab('list')">
+                            <i class="fas fa-list"></i> Daftar Semua Barang
+                        </button>
+                    </div>
+                    
+                    ${staffCurrentTab === 'pengajuan' ? `
                     <div class="report-container" style="background: #f8fafc;">
                         <div style="text-align: center; padding: 30px;">
                             <i class="fas fa-plus-circle" style="font-size: 4rem; color: #7c3aed;"></i>
@@ -2306,7 +2418,7 @@
                             <p>Daftar pengajuan barang yang telah Anda kirim</p>
                         </div>
                         <div class="table-box">
-                            </table>
+                            <table>
                                 <thead>
                                     <tr>
                                         <th>No</th>
@@ -2346,6 +2458,47 @@
                         </div>
                     </div>
                     ` : ''}
+                    ` : `
+                    <div class="report-container">
+                        <div class="report-header">
+                            <h2><i class="fas fa-database"></i> Daftar Semua Barang Inventaris</h2>
+                            <p>Daftar lengkap seluruh perangkat yang tersedia di inventaris</p>
+                        </div>
+                        <div class="table-box">
+                            <table id="staffAllDevicesTable">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Barang</th>
+                                        <th>Kode Barang</th>
+                                        <th>Merk</th>
+                                        <th>Type</th>
+                                        <th>Jumlah</th>
+                                        <th>Keadaan</th>
+                                        <th>Sumber</th>
+                                        <th>Tahun</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${staffAllDevices.map((device, idx) => `
+                                        <tr>
+                                            <td>${idx + 1}</td>
+                                            <td>${escapeHtml(device.namaBarang)}</td>
+                                            <td>${escapeHtml(device.kode)}</td>
+                                            <td>${escapeHtml(device.merk)}</td>
+                                            <td>${escapeHtml(device.type)}</td>
+                                            <td>${device.jumlah}</td>
+                                            <td><span class="badge ${device.keadaan === 'Baik' ? 'baik' : 'rusak'}">${device.keadaan}</span></td>
+                                            <td>${escapeHtml(device.sumber)}</td>
+                                            <td>${device.tahun || '-'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                            ${staffAllDevices.length === 0 ? '<div class="no-data">Belum ada data perangkat.</div>' : ''}
+                        </div>
+                    </div>
+                    `}
                 </div>
             `;
             
@@ -2440,6 +2593,15 @@
                 if(result.success) {
                     await loadPage(currentPage);
                     alert('Perangkat berhasil dihapus');
+                    // Refresh staff data
+                    await loadAllDevicesForStaff();
+                    if (currentUser === 'staff') {
+                        loadStaffDashboard();
+                    }
+                    // Refresh pemimpin data
+                    if (currentUser === 'pemimpin') {
+                        await loadPemimpinPage();
+                    }
                 } else {
                     alert('Error: ' + result.error);
                 }
@@ -2489,7 +2651,10 @@
                         document.getElementById('dashboardPage').classList.add('hidden');
                         document.getElementById('staffDashboardPage').classList.remove('hidden');
                         document.getElementById('pemimpinDashboardPage').classList.add('hidden');
-                        loadStaffDashboard();
+                        // Load all devices untuk staff
+                        loadAllDevicesForStaff().then(() => {
+                            loadStaffDashboard();
+                        });
                     }
                 } else {
                     document.getElementById('loginError').style.display = 'block';
@@ -2510,6 +2675,12 @@
                 currentPage = null;
                 currentUser = null;
                 currentVerifikasiPage = 'inventaris';
+                staffCurrentTab = 'pengajuan';
+                staffAllDevices = [];
+                pemimpinAllDevices = [];
+                if (pemimpinFilterTimeout) {
+                    clearTimeout(pemimpinFilterTimeout);
+                }
             }
         }
 
