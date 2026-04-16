@@ -523,6 +523,9 @@
         .badge.rusak {
             background: #dc2626;
         }
+        .badge.pending {
+            background: #f59e0b;
+        }
 
         .aksi-icons {
             display: flex;
@@ -1019,7 +1022,7 @@
             flex-wrap: wrap;
         }
         
-        /* Verifikasi Table Styles */
+        /* Verifikasi Table Styles - WARNA SEPERTI TOMBOL TAMBAH MENU */
         .verifikasi-table {
             width: 100%;
             border-collapse: collapse;
@@ -1033,27 +1036,35 @@
             background: #f8fafc;
             font-weight: 600;
         }
+        .verifikasi-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
         .btn-verifikasi {
-            padding: 6px 12px;
+            padding: 6px 14px;
             border-radius: 6px;
             border: none;
             cursor: pointer;
             font-size: 12px;
-            margin: 0 4px;
+            font-weight: 500;
+            transition: all 0.2s ease;
         }
-        .btn-terima {
-            background: #10b981;
+        .btn-verifikasi.btn-terima {
+            background: #f97316;
             color: white;
         }
-        .btn-terima:hover {
-            background: #059669;
+        .btn-verifikasi.btn-terima:hover {
+            background: #ea580c;
+            transform: scale(1.02);
         }
-        .btn-tolak {
+        .btn-verifikasi.btn-tolak {
             background: #ef4444;
             color: white;
         }
-        .btn-tolak:hover {
+        .btn-verifikasi.btn-tolak:hover {
             background: #dc2626;
+            transform: scale(1.02);
         }
         
         /* ========== PRINT STYLES ========== */
@@ -1399,11 +1410,40 @@
         </div>
     </div>
 
+    <!-- MODAL TAMBAH PERANGKAT (ADMIN) -->
+    <div id="modalTambah" class="modal">
+        <div class="modal-card">
+            <h2 id="modalTitle">Tambah Perangkat</h2>
+            <form id="formTambah" onsubmit="event.preventDefault(); simpanPerangkat();">
+                <input type="hidden" id="editId" value="">
+                <div class="form-group"><label class="required">Kode Barang</label><input type="text" id="itemKode" placeholder="Masukkan kode barang" required></div>
+                <div class="form-group"><label class="required">Nama Barang</label><input type="text" id="itemNama" placeholder="Nama barang" required></div>
+                <div class="form-row">
+                    <div class="form-group"><label class="required">Merk</label><input type="text" id="itemMerk" placeholder="Contoh: Dell, HP, Lenovo" required></div>
+                    <div class="form-group"><label class="required">Type</label><input type="text" id="itemType" placeholder="Contoh: OptiPlex 7090, EliteBook 840" required></div>
+                </div>
+                <div class="form-group"><label class="required">Jumlah</label><input type="number" id="itemJumlah" placeholder="Jumlah barang" min="1" value="1" required></div>
+                <div class="form-group">
+                    <div class="label-row"><label class="required">Keadaan</label></div>
+                    <select id="itemKeadaan" required>
+                        <option value="">Pilih Keadaan</option>
+                        <option value="Baik">Baik</option>
+                        <option value="Rusak">Rusak</option>
+                    </select>
+                </div>
+                <div class="form-group"><label class="required">Sumber</label><input type="text" id="itemSumber" placeholder="Sumber perolehan barang" required></div>
+                <div class="form-group"><label>Tahun Perolehan</label><input type="number" id="itemTahun" placeholder="Contoh: 2020, 2021, 2022" min="1900" max="2099"></div>
+                <div class="form-group"><label>Catatan</label><textarea id="itemCatatan" placeholder="Catatan tambahan" rows="3"></textarea></div>
+                <div class="modal-actions"><button type="button" class="btn-outline" onclick="tutupModal()">Batal</button><button type="submit" class="btn-solid">Simpan</button></div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL TAMBAH PERMINTAAN (STAFF) -->
     <div id="modalTambahPermintaan" class="modal">
         <div class="modal-card">
             <h2 id="modalTitle">Tambah Permintaan Barang</h2>
-            <form id="formTambah" onsubmit="event.preventDefault(); simpanPermintaan();">
+            <form id="formTambahPermintaan" onsubmit="event.preventDefault(); simpanPermintaan();">
                 <input type="hidden" id="editPendingIndex" value="">
                 <div class="form-group"><label class="required">Kode Barang</label><input type="text" id="itemKode" placeholder="Masukkan kode barang" required></div>
                 <div class="form-group"><label class="required">Nama Barang</label><input type="text" id="itemNama" placeholder="Nama barang" required></div>
@@ -1435,10 +1475,9 @@
         // ==================== DATA STRUCTURE ====================
         let allMenus = [];
         let dataStore = {};
-        let allDevicesGlobal = []; // Untuk menyimpan semua data dari database
-        let staffCurrentTab = 'pengajuan'; // 'pengajuan' or 'list'
-        let staffAllDevices = []; // Data dari database untuk staff
-        // HANYA BAIK DAN RUSAK
+        let allDevicesGlobal = [];
+        let staffCurrentTab = 'pengajuan';
+        let staffAllDevices = [];
         let keadaanOptions = ['Baik', 'Rusak'];
         let currentPage = null;
         let itemToDelete = null;
@@ -1575,7 +1614,7 @@
                         </thead>
                         <tbody>
                             ${pendingRequests.map((req, idx) => `
-                                <td>
+                                <tr>
                                     <td>${idx + 1}</td>
                                     <td>${escapeHtml(req.kode)}</td>
                                     <td>${escapeHtml(req.namaBarang)}</td>
@@ -1587,9 +1626,9 @@
                                     <td>${req.tahun || '-'}</td>
                                     <td>${escapeHtml(req.catatan) || '-'}</td>
                                     <td><span class="badge pending">Pending</span></td>
-                                    <td>
-                                        <button class="btn-verifikasi btn-terima" onclick="terimaPermintaan(${idx})">Terima</button>
-                                        <button class="btn-verifikasi btn-tolak" onclick="tolakPermintaan(${idx})">Tolak</button>
+                                    <td class="verifikasi-actions">
+                                        <button class="btn-verifikasi btn-terima" onclick="terimaPermintaan(${idx})">✓ Terima</button>
+                                        <button class="btn-verifikasi btn-tolak" onclick="tolakPermintaan(${idx})">✗ Tolak</button>
                                     </td>
                                 </tr>
                             `).join('')}
@@ -1768,18 +1807,18 @@
                 alert("Buat menu terlebih dahulu!");
                 return;
             }
-            document.getElementById('modalTitle').innerText='Tambah Perangkat';
-            document.getElementById('editId').value='';
-            document.getElementById('itemKode').value='';
-            document.getElementById('itemNama').value='';
-            document.getElementById('itemMerk').value='';
-            document.getElementById('itemType').value='';
-            document.getElementById('itemJumlah').value='1';
-            document.getElementById('itemSumber').value='';
-            document.getElementById('itemTahun').value='';
-            document.getElementById('itemCatatan').value='';
+            document.getElementById('modalTitle').innerText = 'Tambah Perangkat';
+            document.getElementById('editId').value = '';
+            document.getElementById('itemKode').value = '';
+            document.getElementById('itemNama').value = '';
+            document.getElementById('itemMerk').value = '';
+            document.getElementById('itemType').value = '';
+            document.getElementById('itemJumlah').value = '1';
+            document.getElementById('itemSumber').value = '';
+            document.getElementById('itemTahun').value = '';
+            document.getElementById('itemCatatan').value = '';
             updateKeadaanSelect();
-            document.getElementById('modalTambah').style.display='flex';
+            document.getElementById('modalTambah').style.display = 'flex';
         }
 
         function updateKeadaanSelect() {
@@ -1798,31 +1837,34 @@
         }
 
         function tutupModal() {
-            document.getElementById('modalTambah').style.display='none';
+            document.getElementById('modalTambah').style.display = 'none';
         }
 
         function tutupModalPermintaan() {
-            document.getElementById('modalTambahPermintaan').style.display='none';
+            document.getElementById('modalTambahPermintaan').style.display = 'none';
             document.getElementById('editPendingIndex').value = '';
         }
 
         async function editPerangkat(kode) {
-            const item = (dataStore[currentPage]||[]).find(d=>d.kode===kode);
-            if(!item) return;
+            const item = (dataStore[currentPage]||[]).find(d => d.kode === kode);
+            if(!item) {
+                alert('Data tidak ditemukan!');
+                return;
+            }
             
-            document.getElementById('modalTitle').innerText='Edit Perangkat';
-            document.getElementById('editId').value=item.kode;
-            document.getElementById('itemKode').value=item.kode;
-            document.getElementById('itemNama').value=item.namaBarang;
-            document.getElementById('itemMerk').value=item.merk;
-            document.getElementById('itemType').value=item.type;
-            document.getElementById('itemJumlah').value=item.jumlah;
-            document.getElementById('itemSumber').value=item.sumber;
-            document.getElementById('itemTahun').value=item.tahun||'';
-            document.getElementById('itemCatatan').value='';
+            document.getElementById('modalTitle').innerText = 'Edit Perangkat';
+            document.getElementById('editId').value = item.kode;
+            document.getElementById('itemKode').value = item.kode;
+            document.getElementById('itemNama').value = item.namaBarang;
+            document.getElementById('itemMerk').value = item.merk;
+            document.getElementById('itemType').value = item.type;
+            document.getElementById('itemJumlah').value = item.jumlah;
+            document.getElementById('itemSumber').value = item.sumber;
+            document.getElementById('itemTahun').value = item.tahun || '';
+            document.getElementById('itemCatatan').value = item.catatan || '';
             updateKeadaanSelect();
-            document.getElementById('itemKeadaan').value=item.keadaan;
-            document.getElementById('modalTambah').style.display='flex';
+            document.getElementById('itemKeadaan').value = item.keadaan;
+            document.getElementById('modalTambah').style.display = 'flex';
         }
 
         async function simpanPerangkat() {
@@ -1837,7 +1879,7 @@
             const tahun = document.getElementById('itemTahun').value.trim() || null;
             const catatan = document.getElementById('itemCatatan')?.value.trim() || '';
             
-            if(!kode||!namaBarang||!merk||!type||!keadaan||!sumber){
+            if(!kode || !namaBarang || !merk || !type || !keadaan || !sumber){
                 alert('Lengkapi data!');
                 return;
             }
@@ -1863,21 +1905,13 @@
                 result = await fetchAPI('addDevice', 'POST', data);
             }
             
-            if(result.success) {
+            if(result && result.success) {
                 await loadPage(currentPage);
                 tutupModal();
-                alert(result.message);
-                // Refresh data untuk staff
+                alert(result.message || 'Perangkat berhasil disimpan');
                 await loadAllDevicesForStaff();
-                if (currentUser === 'staff') {
-                    loadStaffDashboard();
-                }
-                // Refresh data untuk pemimpin
-                if (currentUser === 'pemimpin') {
-                    await loadPemimpinPage();
-                }
             } else {
-                alert('Error: ' + result.error);
+                alert('Error: ' + (result?.error || 'Gagal menyimpan data'));
             }
         }
 
@@ -1894,7 +1928,6 @@
 
         function bukaModalPermintaan(editIndex = null) {
             if (editIndex !== null) {
-                // Mode Edit
                 const req = pendingRequests[editIndex];
                 document.getElementById('editPendingIndex').value = editIndex;
                 document.getElementById('modalTitle').innerText = 'Edit Permintaan Barang';
@@ -1908,7 +1941,6 @@
                 document.getElementById('itemCatatan').value = req.catatan || '';
                 document.getElementById('itemKeadaan').value = req.keadaan;
             } else {
-                // Mode Tambah Baru
                 document.getElementById('editPendingIndex').value = '';
                 document.getElementById('modalTitle').innerText = 'Tambah Permintaan Barang';
                 document.getElementById('itemKode').value = '';
@@ -1942,7 +1974,6 @@
             }
             
             if (editIndex !== '') {
-                // Update existing pending request
                 const idx = parseInt(editIndex);
                 pendingRequests[idx] = {
                     ...pendingRequests[idx],
@@ -1959,7 +1990,6 @@
                 };
                 alert('Permintaan berhasil diupdate!');
             } else {
-                // Add new pending request
                 pendingRequests.push({
                     kode: kode,
                     namaBarang: namaBarang,
@@ -1977,7 +2007,6 @@
             
             tutupModalPermintaan();
             loadStaffDashboard();
-            // Jika admin sedang melihat halaman verifikasi, refresh juga
             if (currentVerifikasiPage === 'verifikasi') {
                 renderVerifikasiPage();
             }
@@ -1992,7 +2021,6 @@
                 pendingRequests.splice(index, 1);
                 alert('Permintaan berhasil dihapus!');
                 loadStaffDashboard();
-                // Jika admin sedang melihat halaman verifikasi, refresh juga
                 if (currentVerifikasiPage === 'verifikasi') {
                     renderVerifikasiPage();
                 }
@@ -2019,22 +2047,14 @@
                 };
                 
                 fetchAPI('addDevice', 'POST', data).then(result => {
-                    if(result.success) {
+                    if(result && result.success) {
                         pendingRequests.splice(index, 1);
                         alert('Permintaan diterima dan barang telah ditambahkan ke inventaris!');
                         renderVerifikasiPage();
                         if (currentPage) loadPage(currentPage);
-                        // Refresh staff data
                         loadAllDevicesForStaff();
-                        if (currentUser === 'staff') {
-                            loadStaffDashboard();
-                        }
-                        // Refresh pemimpin data
-                        if (currentUser === 'pemimpin') {
-                            loadPemimpinPage();
-                        }
                     } else {
-                        alert('Error: ' + result.error);
+                        alert('Error: ' + (result?.error || 'Gagal menambahkan barang'));
                     }
                 });
             }
@@ -2049,7 +2069,7 @@
             }
         }
 
-        // ==================== FUNGSI UNTUK PEMIMPIN (DENGAN FILTER YANG DIREFACTOR) ====================
+        // ==================== FUNGSI UNTUK PEMIMPIN ====================
         async function loadPemimpinPage() {
             const content = document.getElementById('pemimpinContent');
             
@@ -2062,11 +2082,9 @@
             }
             
             pemimpinAllDevices = allDevices;
-            
             renderPemimpinContent(allDevices);
         }
 
-        // Fungsi untuk melakukan filter tanpa render ulang yang menyebabkan kehilangan fokus
         function applyPemimpinFilter() {
             const searchValue = document.getElementById('pemimpinSearchInput')?.value.toLowerCase() || '';
             const keadaanValue = document.getElementById('pemimpinKeadaanFilter')?.value || 'Semua';
@@ -2089,12 +2107,10 @@
                 filtered = filtered.filter(device => device.keadaan === keadaanValue);
             }
             
-            // Update tabel tanpa merender ulang seluruh halaman
             updatePemimpinTable(filtered);
             updatePemimpinFilterInfo(filtered.length);
         }
 
-        // Fungsi untuk update tabel saja (tanpa re-render seluruh halaman)
         function updatePemimpinTable(devices) {
             const tbody = document.getElementById('pemimpinTableBody');
             if (!tbody) return;
@@ -2114,7 +2130,7 @@
             `).join('');
             
             if (devices.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="9" class="no-data">Belum ada data perangkat.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="9" class="no-data">Belum ada data perangkat.</td></td>';
             }
         }
 
@@ -2128,26 +2144,21 @@
             }
         }
 
-        // Fungsi filter dengan debounce untuk search input
         function filterPemimpinDataDebounced() {
-            // Clear timeout sebelumnya
             if (pemimpinFilterTimeout) {
                 clearTimeout(pemimpinFilterTimeout);
             }
-            // Set timeout baru
             pemimpinFilterTimeout = setTimeout(() => {
                 applyPemimpinFilter();
-            }, 300); // Delay 300ms untuk menghindari terlalu banyak filter
+            }, 300);
         }
 
-        // Fungsi filter langsung untuk select (tanpa debounce)
         function filterPemimpinDataDirect() {
             applyPemimpinFilter();
         }
 
         function resetPemimpinFilter() {
             pemimpinCurrentFilter = { search: '', keadaan: 'Semua' };
-            // Reset input values
             const searchInput = document.getElementById('pemimpinSearchInput');
             const keadaanSelect = document.getElementById('pemimpinKeadaanFilter');
             if (searchInput) searchInput.value = '';
@@ -2217,7 +2228,6 @@
                         <p>Daftar lengkap seluruh perangkat dalam inventaris</p>
                     </div>
                     
-                    <!-- FILTER BAR UNTUK PEMIMPIN -->
                     <div class="pemimpin-filter-bar">
                         <div class="pemimpin-filter-left">
                             <div class="pemimpin-filter-item">
@@ -2229,7 +2239,7 @@
                             </div>
                             <div class="pemimpin-search-box">
                                 <i class="fas fa-search"></i>
-                                <input type="text" id="pemimpinSearchInput" placeholder="Cari kode, nama, merk, type..." oninput="filterPemimpinDataDebounced()" value="${pemimpinCurrentFilter.search.replace(/"/g, '&quot;')}">
+                                <input type="text" id="pemimpinSearchInput" placeholder="Cari kode, nama, merk, type..." oninput="filterPemimpinDataDebounced()" value="${escapeHtml(pemimpinCurrentFilter.search)}">
                             </div>
                             <button class="btn-reset-filter" onclick="resetPemimpinFilter()">
                                 <i class="fas fa-undo-alt"></i> Reset
@@ -2287,14 +2297,10 @@
             
             content.innerHTML = html;
             
-            // Re-attach event listeners setelah render ulang
             setTimeout(() => {
                 const searchInput = document.getElementById('pemimpinSearchInput');
                 if (searchInput) {
-                    // Simpan nilai saat ini
-                    const currentValue = pemimpinCurrentFilter.search;
-                    searchInput.value = currentValue;
-                    // Pastikan event listener terpasang
+                    searchInput.value = pemimpinCurrentFilter.search;
                     searchInput.oninput = filterPemimpinDataDebounced;
                 }
                 
@@ -2357,7 +2363,6 @@
             const table = document.getElementById('reportTablePemimpin');
             if (!table) return;
             
-            // Clone table untuk export agar tidak mengganggu tampilan
             const cloneTable = table.cloneNode(true);
             let html = cloneTable.outerHTML;
             const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
@@ -2369,7 +2374,7 @@
             URL.revokeObjectURL(url);
         }
 
-        // ==================== FUNGSI UNTUK STAFF (DASHBOARD FORM + LIST BARANG) ====================
+        // ==================== FUNGSI UNTUK STAFF (DASHBOARD) ====================
         function switchStaffTab(tab) {
             staffCurrentTab = tab;
             loadStaffDashboard();
@@ -2378,7 +2383,6 @@
         async function loadStaffDashboard() {
             const content = document.getElementById('staffContent');
             
-            // Load all devices dari database jika belum ada
             if (staffAllDevices.length === 0) {
                 await loadAllDevicesForStaff();
             }
@@ -2494,7 +2498,7 @@
                                         </tr>
                                     `).join('')}
                                 </tbody>
-                            </table>
+                            <td>
                             ${staffAllDevices.length === 0 ? '<div class="no-data">Belum ada data perangkat.</div>' : ''}
                         </div>
                     </div>
@@ -2574,14 +2578,14 @@
         }
 
         function bukaModalHapus(kode) {
-            itemToDelete=kode;
-            document.getElementById('hapusMessage').innerText='Hapus item ini?';
-            document.getElementById('modalHapus').style.display='flex';
+            itemToDelete = kode;
+            document.getElementById('hapusMessage').innerText = 'Hapus item ini?';
+            document.getElementById('modalHapus').style.display = 'flex';
         }
 
         function tutupModalHapus() {
-            document.getElementById('modalHapus').style.display='none';
-            itemToDelete=null;
+            document.getElementById('modalHapus').style.display = 'none';
+            itemToDelete = null;
         }
 
         async function konfirmasiHapus() {
@@ -2593,12 +2597,10 @@
                 if(result.success) {
                     await loadPage(currentPage);
                     alert('Perangkat berhasil dihapus');
-                    // Refresh staff data
                     await loadAllDevicesForStaff();
                     if (currentUser === 'staff') {
                         loadStaffDashboard();
                     }
-                    // Refresh pemimpin data
                     if (currentUser === 'pemimpin') {
                         await loadPemimpinPage();
                     }
@@ -2628,7 +2630,6 @@
             const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
             
-            // Panggil API login
             fetchAPI('login', 'POST', { username: username, password: password }).then(result => {
                 if (result.success) {
                     const role = result.user.role;
@@ -2651,7 +2652,6 @@
                         document.getElementById('dashboardPage').classList.add('hidden');
                         document.getElementById('staffDashboardPage').classList.remove('hidden');
                         document.getElementById('pemimpinDashboardPage').classList.add('hidden');
-                        // Load all devices untuk staff
                         loadAllDevicesForStaff().then(() => {
                             loadStaffDashboard();
                         });
