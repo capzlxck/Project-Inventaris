@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventaris Lab Komputer - Universitas Uniska</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* ================= LOGIN PAGE STYLES ================= */
+        .login-page {
+            margin: 0;
+            height: 100vh;
+            background-image: url('rektorat.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .login-card {
+            width: 400px;
+            background: #ffffff;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .login-header {
+            background: #6d3a77;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logoheader {
+            width: 60px;
+            height: auto;
+        }
+
+        .header-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .login-header h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .login-header p {
+            margin: 2px 0 0;
+            font-size: 12px;
+        }
+
+        .login-info {
+            background: #e9f7f7;
+            padding: 15px;
+            font-size: 12px;
+            color: #2c7a7b;
+        }
+
+        .login-form {
+            padding: 20px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 40px 12px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #6d3a77;
+        }
+
+        .input-group .icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Password toggle button */
+        .password-toggle {
+            position: absolute;
+            right: 35px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #999;
+            font-size: 16px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-toggle:hover {
+            color: #6d3a77;
+        }
+
+        .button-area {
+            text-align: right;
+        }
+
+        .btn-login {
+            background: #6d3a77;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .btn-login:hover {
+            background: #5b2f63;
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* ================= DASHBOARD PAGE STYLES ================= */
+        .dashboard-page {
+            background: #f3f4f8;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, #7c3aed, #5b21b6);
+            color: white;
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-logo img {
+            width: 50px;
+            height: auto;
+        }
+
+        .sidebar-logo h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            line-height: 1.3;
+        }
+
+        .sidebar-logo p {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: block;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Button Tambah Menu di bawah navigasi */
+        .btn-tambah-menu {
+            background: #f97316;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        .btn-tambah-menu:hover {
+            background: #ea580c;
+        }
+
+        .logout-btn {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+        }
+
+        .btn-primary {
+            background: #7c3aed;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+            box-shadow: 0 4px 8px rgba(124,58,237,0.3);
+        }
+        .btn-primary:hover {
+            background: #6b2fd6;
+        }
+
+        .filter-bar {
+            background: white;
+            padding: 18px 22px;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .search-group {
+            flex: 2;
+            min-width: 240px;
+            display: flex;
+            align-items: center;
+            background: #f2f2f7;
+            border-radius: 40px;
+            padding: 0 15px;
+            border: 1px solid #e2e4e9;
+        }
+        .search-group i {
+            color: #888;
+            margin-right: 8px;
+        }
+        .search-group input {
+            width: 100%;
+            padding: 12px 0;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .filter-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .filter-select label {
+            font-size: 0.9rem;
+            color: #444;
+            font-weight: 500;
+        }
+        .filter-select select {
+            padding: 8px 25px 8px 12px;
+            border-radius: 30px;
+            border: 1px solid #ccc;
+            background: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 14px;
+        }
+
+        .badge-filter {
+            background: #edf2f7;
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-size: 0.8rem;
+            color: #2d3748;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+            border: 1px solid #eaecf0;
+        }
+
+        /* Hanya card Total yang memiliki border */
+        .card.total-card {
+            border: 2px solid #7c3aed;
+            background: #f5f0ff;
+        }
+
+        .card h4 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .card h2 {
+            font-size: 28px;
+            margin: 0 0 4px;
+        }
+
+        .card p {
+            color: #777;
+            font-size: 0.8rem;
+        }
+
+        .table-box {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.02);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th, td {
+            padding: 14px 10px;
+            border-bottom: 1px solid #ecf0f5;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        th {
+            color: #5a5f73;
+            font-weight: 600;
+            background: #fafbfe;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            display: inline-block;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        /* Warna untuk status */
+        .badge.aktif { background: #16a34a; }
+        .badge.rusak { background: #dc2626; }
+        .badge.maintenance { background: #ea580c; }
+        .badge.retired { background: #6b7280; }
+
+        .aksi-icons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .aksi-icons i {
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .aksi-icons i:hover {
+            transform: scale(1.15);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+            font-style: italic;
+        }
+
+        .modal, .modal-hapus, .modal-tambah-aset {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-card {
+            background: white;
+            width: 600px;
+            max-width: 96%;
+            border-radius: 28px;
+            padding: 28px 30px;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.3);
+        }
+
+        .modal-card h2 {
+            margin-bottom: 24px;
+            color: #1e293b;
+            font-size: 1.8rem;
+            border-left: 8px solid #f97316;
+            padding-left: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #334155;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .label-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            background: #f9fafc;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #f97316;
+            outline: none;
+            background: white;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .textarea-note textarea {
+            min-height: 70px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 28px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #cbd5e1;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .btn-solid {
+            background: #7c3aed;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 6px 12px rgba(124,58,237,0.3);
+        }
+
+        .btn-solid:hover {
+            background: #6b2fd6;
+        }
+        .btn-outline:hover {
+            background: #f1f5f9;
+        }
+
+        .required:after {
+            content: "*";
+            color: #dc2626;
+            margin-left: 4px;
+        }
+
+        .btn-opsi {
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+        .btn-tambah {
+            background: #10b981;
+        }
+        .btn-tambah:hover {
+            background: #059669;
+        }
+        .btn-hapus {
+            background: #ef4444;
+        }
+        .btn-hapus:hover {
+            background: #dc2626;
+        }
+
+        .modal-hapus-card {
+            background: white;
+            width: 400px;
+            max-width: 90%;
+            border-radius: 28px;
+            padding: 28px 30px;
+            text-align: center;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.3);
+        }
+
+        .modal-hapus-card h2 {
+            font-size: 1.8rem;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        .modal-hapus-card p {
+            margin: 20px 0 30px;
+            font-size: 1rem;
+            color: #334155;
+        }
+
+        .hapus-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .btn-hapus-batal {
+            background: transparent;
+            border: 1px solid #cbd5e1;
+            padding: 10px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-hapus-hapus {
+            background: #dc2626;
+            border: none;
+            padding: 10px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 6px 12px rgba(220,38,38,0.3);
+        }
+        .btn-hapus-hapus:hover {
+            background: #b91c1c;
+        }
+        
+        /* Kode Barang bisa diinput manual */
+        #itemKode {
+            background-color: #ffffff;
+            cursor: text;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Style untuk section tambah aset */
+        .aset-section {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .aset-section h3 {
+            margin-bottom: 15px;
+            color: #334155;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .aset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .aset-item {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .aset-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .input-group-horizontal {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .input-group-horizontal input,
+        .input-group-horizontal select {
+            flex: 1;
+        }
+
+        .icon-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .icon-badge.kategori {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .icon-badge.status {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .icon-badge.navbar {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+
+        /* Style untuk section navbar */
+        .navbar-list {
+            margin-top: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .navbar-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .navbar-item:last-child {
+            border-bottom: none;
+        }
+
+        .navbar-item span {
+            font-weight: 500;
+        }
+
+        .navbar-item .btn-small {
+            padding: 4px 8px;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="login-page">
+        <div class="login-wrapper">
+            <div class="login-card">
+                <div class="login-header">
+                    <img src="logo uniska.png" class="logoheader" alt="logo" onerror="this.src='https://via.placeholder.com/60x60/6d3a77/ffffff?text=UNISKA'">
+                    <div class="header-text">
+                        <h2>Inventaris Lab Komputer</h2>
+                        <p>Universitas Uniska</p>
+                    </div>
+                </div>
+
+                <div class="login-info">
+                    <p><strong>Selamat datang di halaman login sistem.</strong></p>
+                    <p>Silahkan Login, untuk masuk ke dalam inventaris labkom.</p>
+                </div>
+
+                <form id="loginForm" class="login-form" onsubmit="handleLogin(event)">
+                    <div class="input-group">
+                        <input type="text" id="username" name="username" placeholder="Masukkan username" required>
+                        <i class="fas fa-user icon"></i>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="password" id="password" name="password" placeholder="Masukkan password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                            <i class="fas fa-eye" id="toggleIcon"></i>
+                        </button>
+                        <i class="fas fa-lock icon"></i>
+                    </div>
+
+                    <div class="error-message" id="loginError">
+                        Username atau password salah!
+                    </div>
+
+                    <div class="button-area">
+                        <button type="submit" class="btn-login">Login</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="dashboardPage" class="dashboard-page hidden">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <img src="logo uniska.png" alt="Logo Labkom" onerror="this.src='https://via.placeholder.com/50x50/7c3aed/ffffff?text=UNISKA'">
+                    <div>
+                        <h2>Inventaris Labkom</h2>
+                        <p>Universitas Uniska</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-nav" id="sidebarNav">
+                <!-- Navigasi akan diisi oleh JavaScript -->
+            </div>
+            
+            <!-- Button Tambah Menu di bawah navigasi -->
+            <button class="btn-tambah-menu" onclick="bukaModalKelolaNavbar()">
+                <i class="fas fa-plus-circle"></i> Tambah Menu
+            </button>
+            
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main" id="main-content">
+            <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
+                <div style="text-align: center;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: #7c3aed;"></i>
+                    <p style="margin-top: 20px; color: #666;">Memuat data...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KELOLA NAVBAR (MENU SIDEBAR) -->
+    <div id="modalKelolaNavbar" class="modal-tambah-aset">
+        <div class="modal-card">
+            <h2><i class="fas fa-bars"></i> Kelola Menu Navigasi</h2>
+            
+            <div class="aset-section">
+                <h3>
+                    <i class="fas fa-plus-circle" style="color: #10b981;"></i> 
+                    Tambah Menu Baru
+                </h3>
+                <div class="aset-item">
+                    <label>Nama Menu</label>
+                    <input type="text" id="menuBaruInput" placeholder="Contoh: Komputer, Hardware, dll" style="width: 100%; margin-bottom: 10px;">
+                    <button class="btn-opsi btn-tambah" onclick="tambahMenu()" style="width: 100%;">
+                        <i class="fas fa-plus"></i> Tambah Menu
+                    </button>
+                </div>
+            </div>
+            
+            <div class="aset-section">
+                <h3>
+                    <i class="fas fa-trash-alt" style="color: #ef4444;"></i> 
+                    Hapus Menu
+                </h3>
+                <div class="aset-item">
+                    <label>Pilih Menu yang Akan Dihapus</label>
+                    <select id="hapusMenuSelect" style="width: 100%; margin-bottom: 10px;">
+                        <option value="">Pilih menu</option>
+                    </select>
+                    <button class="btn-opsi btn-hapus" onclick="hapusMenu()" style="width: 100%;">
+                        <i class="fas fa-trash"></i> Hapus Menu
+                    </button>
+                </div>
+            </div>
+            
+            <div class="aset-section">
+                <h3>
+                    <i class="fas fa-list"></i> 
+                    Daftar Menu Saat Ini
+                </h3>
+                <div class="navbar-list" id="daftarMenuContainer">
+                    <!-- Daftar menu akan diisi JavaScript -->
+                </div>
+                <p style="font-size: 0.8rem; color: #666; margin-top: 10px;">
+                    <i class="fas fa-info-circle"></i> Menu akan muncul setelah ditambahkan.
+                </p>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn-solid" onclick="tutupModalKelolaNavbar()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH/EDIT PERANGKAT -->
+    <div id="modalTambah" class="modal">
+        <div class="modal-card">
+            <h2 id="modalTitle">Tambah Perangkat</h2>
+            <form id="formTambah" onsubmit="event.preventDefault(); simpanPerangkat();">
+                <input type="hidden" id="editId" value="">
+                <div class="form-group">
+                    <label class="required">Kode Barang</label>
+                    <input type="text" id="itemKode" placeholder="Masukkan kode barang (contoh: PC-2024-001)" required>
+                    <small style="color: #666; font-size: 0.7rem; margin-top: 4px; display: block;">*Isi manual sesuai format yang diinginkan</small>
+                </div>
+                <div class="form-group">
+                    <label class="required">Nama Item / Model</label>
+                    <input type="text" id="itemNama" placeholder="Mis: Dell OptiPlex 7090" required>
+                </div>
+                
+                <!-- Kategori dengan button Tambah dan Hapus -->
+                <div class="form-group">
+                    <div class="label-row">
+                        <label class="required">Kategori</label>
+                        <button type="button" class="btn-opsi btn-tambah" onclick="tambahKategori()" style="padding: 4px 12px; font-size: 0.75rem;">
+                            <i class="fas fa-plus"></i> Tambah
+                        </button>
+                        <button type="button" class="btn-opsi btn-hapus" onclick="bukaModalHapusKategori()" style="padding: 4px 12px; font-size: 0.75rem;">
+                            <i class="fas fa-trash"></i> Hapus
+                        </button>
+                    </div>
+                    <select id="itemKategori" required>
+                        <option value="">Pilih Kategori</option>
+                        <!-- Kategori akan ditambahkan secara dinamis -->
+                    </select>
+                </div>
+                
+                <!-- Status dengan button Tambah dan Hapus -->
+                <div class="form-group">
+                    <div class="label-row">
+                        <label class="required">Status</label>
+                        <button type="button" class="btn-opsi btn-tambah" onclick="tambahStatus()" style="padding: 4px 12px; font-size: 0.75rem;">
+                            <i class="fas fa-plus"></i> Tambah
+                        </button>
+                        <button type="button" class="btn-opsi btn-hapus" onclick="bukaModalHapusStatus()" style="padding: 4px 12px; font-size: 0.75rem;">
+                            <i class="fas fa-trash"></i> Hapus
+                        </button>
+                    </div>
+                    <select id="itemStatus" required>
+                        <option value="">Pilih Status</option>
+                        <!-- Status akan ditambahkan secara dinamis -->
+                    </select>
+                </div>
+                
+                <div class="form-group textarea-note">
+                    <label>Spesifikasi</label>
+                    <textarea id="itemSpesifikasi" placeholder="Contoh: Intel i7, 16GB, 512GB SSD"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Catatan</label>
+                    <input type="text" id="itemCatatan" placeholder="Ruang Lab, lokasi, dll">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Garansi s/d</label>
+                        <input type="date" id="itemGaransi">
+                    </div>
+                    <div class="form-group">
+                        <label>Tgl Pembelian</label>
+                        <input type="date" id="itemTglBeli">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-outline" onclick="tutupModal()">Batal</button>
+                    <button type="submit" class="btn-solid" id="btnSimpan">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS KATEGORI -->
+    <div id="modalHapusKategori" class="modal-hapus">
+        <div class="modal-hapus-card">
+            <h2>Hapus Kategori</h2>
+            <p>Pilih kategori yang ingin dihapus:</p>
+            <select id="hapusKategoriSelect" style="width: 100%; margin: 15px 0; padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                <option value="">Pilih kategori</option>
+            </select>
+            <div class="hapus-actions">
+                <button class="btn-hapus-batal" onclick="tutupModalHapusKategori()">Batal</button>
+                <button class="btn-hapus-hapus" onclick="konfirmasiHapusKategori()">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS STATUS -->
+    <div id="modalHapusStatus" class="modal-hapus">
+        <div class="modal-hapus-card">
+            <h2>Hapus Status</h2>
+            <p>Pilih status yang ingin dihapus:</p>
+            <select id="hapusStatusSelect" style="width: 100%; margin: 15px 0; padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                <option value="">Pilih status</option>
+            </select>
+            <div class="hapus-actions">
+                <button class="btn-hapus-batal" onclick="tutupModalHapusStatus()">Batal</button>
+                <button class="btn-hapus-hapus" onclick="konfirmasiHapusStatus()">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS PERANGKAT -->
+    <div id="modalHapus" class="modal-hapus">
+        <div class="modal-hapus-card">
+            <h2>Konfirmasi Hapus</h2>
+            <p id="hapusMessage">Apakah Anda yakin ingin menghapus item ini?</p>
+            <div class="hapus-actions">
+                <button class="btn-hapus-batal" onclick="tutupModalHapus()">Batal</button>
+                <button class="btn-hapus-hapus" id="hapusConfirmBtn" onclick="konfirmasiHapus()">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== LOGIN FUNCTIONS ====================
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Validasi sederhana (contoh: username: admin, password: admin123)
+            if (username === 'admin' && password === 'admin123') {
+                // Login berhasil
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('dashboardPage').classList.remove('hidden');
+                
+                // Load data untuk dashboard
+                if (allMenus.length > 0) {
+                    loadPage(allMenus[0].id);
+                } else {
+                    renderEmptyDashboard();
+                }
+            } else {
+                // Login gagal
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            if (confirm('Apakah Anda yakin ingin logout?')) {
+                document.getElementById('dashboardPage').classList.add('hidden');
+                document.getElementById('loginPage').classList.remove('hidden');
+                
+                // Reset form login
+                document.getElementById('loginForm').reset();
+                document.getElementById('loginError').style.display = 'none';
+            }
+        }
+
+        // ==================== DATA STRUCTURE ====================
+        // Tidak ada default menu, semua menu harus ditambahkan manual
+        let customMenus = [];
+
+        // Gabungan semua menu
+        let allMenus = [];
+
+        // Data store untuk perangkat
+        let dataStore = {};
+
+        // Options untuk kategori per halaman
+        let kategoriOptions = {};
+
+        // Options untuk status (global)
+        let statusOptions = [];
+
+        // Current page
+        let currentPage = null;
+        let itemToDelete = null;
+
+        const pageTitles = {};
+        const pageDisplayNames = {};
+
+        // Load data dari localStorage
+        function loadDataFromStorage() {
+            // Load custom menus
+            const savedCustomMenus = localStorage.getItem('customMenus');
+            if (savedCustomMenus) {
+                try {
+                    customMenus = JSON.parse(savedCustomMenus);
+                } catch (e) {
+                    customMenus = [];
+                }
+            }
+            
+            // Update allMenus
+            allMenus = [...customMenus];
+            
+            // Load perangkat
+            const savedData = localStorage.getItem('inventarisData');
+            if (savedData) {
+                try {
+                    dataStore = JSON.parse(savedData);
+                } catch (e) {
+                    console.error('Gagal memuat data dari localStorage');
+                }
+            }
+            
+            // Load status
+            const savedStatus = localStorage.getItem('statusOptions');
+            if (savedStatus) {
+                try {
+                    statusOptions = JSON.parse(savedStatus);
+                } catch (e) {
+                    console.error('Gagal memuat status dari localStorage');
+                }
+            }
+            
+            // Load kategori per halaman
+            allMenus.forEach(menu => {
+                const savedKategori = localStorage.getItem(`kategoriOptions_${menu.id}`);
+                if (savedKategori) {
+                    try {
+                        kategoriOptions[menu.id] = JSON.parse(savedKategori);
+                    } catch (e) {
+                        kategoriOptions[menu.id] = [];
+                    }
+                } else {
+                    kategoriOptions[menu.id] = [];
+                }
+            });
+            
+            // Inisialisasi dataStore untuk menu baru jika belum ada
+            allMenus.forEach(menu => {
+                if (!dataStore[menu.id]) {
+                    dataStore[menu.id] = [];
+                }
+                if (!pageTitles[menu.id]) {
+                    pageTitles[menu.id] = `Daftar Perangkat ${menu.name}`;
+                    pageDisplayNames[menu.id] = menu.name;
+                }
+            });
+            
+            // Set current page ke menu pertama jika ada
+            if (allMenus.length > 0 && !currentPage) {
+                currentPage = allMenus[0].id;
+            }
+        }
+
+        // Simpan data ke localStorage
+        function saveDataToStorage() {
+            localStorage.setItem('inventarisData', JSON.stringify(dataStore));
+            localStorage.setItem('statusOptions', JSON.stringify(statusOptions));
+            localStorage.setItem('customMenus', JSON.stringify(customMenus));
+            
+            allMenus.forEach(menu => {
+                if (kategoriOptions[menu.id]) {
+                    localStorage.setItem(`kategoriOptions_${menu.id}`, JSON.stringify(kategoriOptions[menu.id]));
+                }
+            });
+        }
+
+        // Render sidebar navigation
+        function renderSidebar() {
+            const sidebarNav = document.getElementById('sidebarNav');
+            let html = '';
+            
+            if (allMenus.length === 0) {
+                html = '<div style="color: rgba(255,255,255,0.5); padding: 12px; text-align: center;">Belum ada menu. Klik "Tambah Menu" untuk memulai.</div>';
+            } else {
+                allMenus.forEach(menu => {
+                    const activeClass = menu.id === currentPage ? 'active' : '';
+                    html += `<a class="${activeClass}" onclick="showPage('${menu.id}', this)">${menu.name}</a>`;
+                });
+            }
+            
+            sidebarNav.innerHTML = html;
+        }
+
+        // Render dashboard kosong (tidak ada menu)
+        function renderEmptyDashboard() {
+            const mainContent = document.getElementById('main-content');
+            mainContent.innerHTML = `
+                <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
+                    <div style="text-align: center; color: #666;">
+                        <i class="fas fa-folder-open" style="font-size: 4rem; color: #7c3aed; margin-bottom: 20px;"></i>
+                        <h2 style="margin-bottom: 10px;">Belum Ada Menu</h2>
+                        <p style="margin-bottom: 20px;">Klik tombol "Tambah Menu" di sidebar untuk membuat menu baru.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Panggil load data
+        loadDataFromStorage();
+
+        function loadPage(page) {
+            currentPage = page;
+            renderSidebar();
+            renderPage(page, dataStore[page] || []);
+        }
+
+        function showPage(page, el) {
+            document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+            el.classList.add('active');
+            loadPage(page);
+        }
+
+        function renderPage(page, data) {
+            const mainContent = document.getElementById('main-content');
+            const pageName = pageDisplayNames[page] || page;
+            
+            // Generate statistik cards
+            let statsHtml = `
+                <div class="card total-card">
+                    <h4>Total</h4>
+                    <h2>${data.length}</h2>
+                    <p>Semua jenis</p>
+                </div>
+            `;
+            
+            // Hitung statistik berdasarkan status yang ada di data
+            const statusCounts = {};
+            data.forEach(item => {
+                if (item.status) {
+                    statusCounts[item.status] = (statusCounts[item.status] || 0) + 1;
+                }
+            });
+            
+            // Buat card untuk setiap status yang muncul di data
+            Object.keys(statusCounts).forEach(status => {
+                statsHtml += `
+                    <div class="card">
+                        <h4>${status}</h4>
+                        <h2>${statusCounts[status]}</h2>
+                        <p>${getStatusDescription(status)}</p>
+                    </div>
+                `;
+            });
+            
+            let html = `
+                <div id="${page}">
+                    <div class="header">
+                        <h1>${pageTitles[page] || `Daftar Perangkat ${pageName}`}</h1>
+                        <button class="btn-primary" onclick="bukaModalTambah()"><i class="fas fa-plus"></i> Tambah Perangkat</button>
+                    </div>
+                    <div class="filter-bar">
+                        <div class="search-group">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="search${capitalize(page)}" placeholder="Cari..." onkeyup="filterPerangkat()">
+                        </div>
+                        <div class="filter-section">
+                            <div class="filter-select">
+                                <label>Kategori:</label>
+                                <select id="kategori${capitalize(page)}" onchange="filterPerangkat()">
+                                    <option value="Semua">Semua</option>
+                                    ${getUniqueKategori(page).map(k => `<option value="${k}">${k}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="filter-select">
+                                <label>Status:</label>
+                                <select id="status${capitalize(page)}" onchange="filterPerangkat()">
+                                    <option value="Semua">Semua</option>
+                                    ${statusOptions.map(s => `<option value="${s}">${s}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+                        <span class="badge-filter" id="resultCount${capitalize(page)}">${data.length} perangkat</span>
+                    </div>
+                    <section class="stats" id="stats${capitalize(page)}">
+                        ${statsHtml}
+                    </section>
+                    <div class="table-box">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kode Barang</th>
+                                    <th>Kategori</th>
+                                    <th>Merk & Model</th>
+                                    <th>Spesifikasi</th>
+                                    <th>Catatan</th>
+                                    <th>Status</th>
+                                    <th>Garansi</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="${page}Body">
+                                ${renderTableRows(data)}
+                            </tbody>
+                        </table>
+                        ${data.length === 0 ? '<div class="no-data">Belum ada perangkat. Klik "Tambah Perangkat" untuk menambahkan.</div>' : ''}
+                    </div>
+                </div>
+            `;
+            
+            mainContent.innerHTML = html;
+        }
+
+        function getStatusDescription(status) {
+            const descriptions = {
+                'Aktif': 'Siap digunakan',
+                'Rusak': 'Perlu perbaikan',
+                'Maintenance': 'Sedang diperbaiki',
+                'Retired': 'Tak terpakai'
+            };
+            return descriptions[status] || 'Status perangkat';
+        }
+
+        function getUniqueKategori(page) {
+            const kategoris = (dataStore[page] || []).map(item => item.kategori);
+            return [...new Set(kategoris)];
+        }
+
+        function renderTableRows(data) {
+            if (!data || data.length === 0) return '';
+            
+            return data.map((item) => {
+                let garansi = item.garansi;
+                if (garansi && garansi !== '-') {
+                    try {
+                        const d = new Date(garansi);
+                        if (!isNaN(d)) {
+                            garansi = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+                        }
+                    } catch (e) {}
+                } else {
+                    garansi = '-';
+                }
+                
+                let badgeClass = '';
+                if (item.status === 'Aktif') badgeClass = 'aktif';
+                else if (item.status === 'Rusak') badgeClass = 'rusak';
+                else if (item.status === 'Maintenance') badgeClass = 'maintenance';
+                else if (item.status === 'Retired') badgeClass = 'retired';
+                
+                return `
+                <tr>
+                    <td>${item.kode}</td>
+                    <td>${item.kategori}</td>
+                    <td>${item.merk}</td>
+                    <td>${item.spek || '-'}</td>
+                    <td>${item.catatan || '-'}</td>
+                    <td><span class="badge ${badgeClass}">${item.status}</span></td>
+                    <td>${garansi}</td>
+                    <td class="aksi-icons">
+                        <i class="fas fa-edit" style="color: #3b82f6;" onclick="editPerangkat('${item.kode}')"></i>
+                        <i class="fas fa-trash-alt" style="color: #ef4444;" onclick="bukaModalHapus('${item.kode}')"></i>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        function filterPerangkat() {
+            const searchId = `search${capitalize(currentPage)}`;
+            const kategoriId = `kategori${capitalize(currentPage)}`;
+            const statusId = `status${capitalize(currentPage)}`;
+            
+            const keyword = document.getElementById(searchId)?.value.toLowerCase() || '';
+            const kategori = document.getElementById(kategoriId)?.value || 'Semua';
+            const status = document.getElementById(statusId)?.value || 'Semua';
+            
+            const filtered = (dataStore[currentPage] || []).filter(item => {
+                const matchSearch = (item.kode || '').toLowerCase().includes(keyword) || 
+                                   (item.merk || '').toLowerCase().includes(keyword) || 
+                                   (item.spek || '').toLowerCase().includes(keyword) ||
+                                   (item.catatan || '').toLowerCase().includes(keyword);
+                
+                const matchKategori = kategori === 'Semua' || item.kategori === kategori;
+                const matchStatus = status === 'Semua' || item.status === status;
+                
+                return matchSearch && matchKategori && matchStatus;
+            });
+            
+            const tbody = document.getElementById(`${currentPage}Body`);
+            if (tbody) {
+                tbody.innerHTML = renderTableRows(filtered);
+            }
+            
+            updateFilteredStats(filtered);
+            document.getElementById(`resultCount${capitalize(currentPage)}`).innerText = filtered.length + ' perangkat';
+        }
+
+        function updateFilteredStats(data) {
+            let statsHtml = `
+                <div class="card total-card">
+                    <h4>Total</h4>
+                    <h2>${data.length}</h2>
+                    <p>Semua jenis</p>
+                </div>
+            `;
+            
+            const statusCounts = {};
+            data.forEach(item => {
+                if (item.status) {
+                    statusCounts[item.status] = (statusCounts[item.status] || 0) + 1;
+                }
+            });
+            
+            Object.keys(statusCounts).forEach(status => {
+                statsHtml += `
+                    <div class="card">
+                        <h4>${status}</h4>
+                        <h2>${statusCounts[status]}</h2>
+                        <p>${getStatusDescription(status)}</p>
+                    </div>
+                `;
+            });
+            
+            document.getElementById(`stats${capitalize(currentPage)}`).innerHTML = statsHtml;
+        }
+
+        function bukaModalTambah() {
+            if (!currentPage) {
+                alert("Buat menu terlebih dahulu!");
+                return;
+            }
+            
+            document.getElementById('modalTitle').innerText = 'Tambah Perangkat';
+            document.getElementById('editId').value = '';
+            document.getElementById('itemKode').value = '';
+            document.getElementById('itemKode').readOnly = false;
+            document.getElementById('itemNama').value = '';
+            document.getElementById('itemKategori').value = '';
+            document.getElementById('itemStatus').value = '';
+            document.getElementById('itemSpesifikasi').value = '';
+            document.getElementById('itemCatatan').value = '';
+            document.getElementById('itemGaransi').value = '';
+            document.getElementById('itemTglBeli').value = '';
+            
+            updateKategoriDropdown();
+            updateStatusDropdown();
+            
+            document.getElementById('modalTambah').style.display = 'flex';
+        }
+
+        function updateKategoriDropdown() {
+            const kategoriSelect = document.getElementById('itemKategori');
+            kategoriSelect.innerHTML = '<option value="">Pilih Kategori</option>';
+            
+            if (currentPage && kategoriOptions[currentPage]) {
+                kategoriOptions[currentPage].forEach(k => {
+                    kategoriSelect.innerHTML += `<option value="${k}">${k}</option>`;
+                });
+            }
+        }
+
+        function updateStatusDropdown() {
+            const statusSelect = document.getElementById('itemStatus');
+            statusSelect.innerHTML = '<option value="">Pilih Status</option>';
+            statusOptions.forEach(s => {
+                statusSelect.innerHTML += `<option value="${s}">${s}</option>`;
+            });
+        }
+
+        function tutupModal() {
+            document.getElementById('modalTambah').style.display = 'none';
+        }
+
+        function editPerangkat(kode) {
+            const item = (dataStore[currentPage] || []).find(d => d.kode === kode);
+            if (!item) return;
+            
+            document.getElementById('modalTitle').innerText = 'Edit Perangkat';
+            document.getElementById('editId').value = item.kode;
+            document.getElementById('itemKode').value = item.kode;
+            document.getElementById('itemKode').readOnly = false;
+            document.getElementById('itemNama').value = item.merk;
+            
+            updateKategoriDropdown();
+            updateStatusDropdown();
+            
+            document.getElementById('itemKategori').value = item.kategori;
+            document.getElementById('itemStatus').value = item.status;
+            
+            document.getElementById('itemSpesifikasi').value = item.spek || '';
+            document.getElementById('itemCatatan').value = item.catatan || '';
+            document.getElementById('itemGaransi').value = item.garansi || '';
+            document.getElementById('itemTglBeli').value = item.tglBeli || '';
+            
+            document.getElementById('modalTambah').style.display = 'flex';
+        }
+
+        function simpanPerangkat() {
+            const kodeEdit = document.getElementById('editId').value;
+            const kodeBarang = document.getElementById('itemKode').value.trim();
+            const namaItem = document.getElementById('itemNama').value.trim();
+            const kategori = document.getElementById('itemKategori').value;
+            const status = document.getElementById('itemStatus').value;
+            const spesifikasi = document.getElementById('itemSpesifikasi').value.trim();
+            const catatan = document.getElementById('itemCatatan').value.trim();
+            const garansi = document.getElementById('itemGaransi').value;
+            const tglBeli = document.getElementById('itemTglBeli').value;
+
+            if (!kodeBarang) {
+                alert('Kode Barang wajib diisi!');
+                return;
+            }
+            if (!namaItem) {
+                alert('Nama Item wajib diisi!');
+                return;
+            }
+            if (!kategori) {
+                alert('Kategori wajib dipilih!');
+                return;
+            }
+            if (!status) {
+                alert('Status wajib dipilih!');
+                return;
+            }
+
+            if (!kodeEdit) {
+                const isDuplicate = (dataStore[currentPage] || []).some(item => item.kode === kodeBarang);
+                if (isDuplicate) {
+                    alert(`Kode Barang "${kodeBarang}" sudah digunakan!`);
+                    return;
+                }
+            }
+
+            const newItem = {
+                kode: kodeBarang,
+                kategori: kategori,
+                merk: namaItem,
+                spek: spesifikasi || '-',
+                catatan: catatan || '-',
+                status: status,
+                garansi: garansi || '-',
+                tglBeli: tglBeli || '-'
+            };
+
+            if (!dataStore[currentPage]) {
+                dataStore[currentPage] = [];
+            }
+
+            if (kodeEdit) {
+                const index = dataStore[currentPage].findIndex(d => d.kode === kodeEdit);
+                if (index !== -1) {
+                    dataStore[currentPage][index] = newItem;
+                }
+            } else {
+                dataStore[currentPage].push(newItem);
+            }
+
+            saveDataToStorage();
+            renderPage(currentPage, dataStore[currentPage]);
+            tutupModal();
+        }
+
+        // ==================== FUNGSI KELOLA NAVBAR ====================
+        function bukaModalKelolaNavbar() {
+            // Update dropdown hapus menu
+            const hapusMenuSelect = document.getElementById('hapusMenuSelect');
+            hapusMenuSelect.innerHTML = '<option value="">Pilih menu</option>';
+            
+            customMenus.forEach(menu => {
+                const option = document.createElement('option');
+                option.value = menu.id;
+                option.text = menu.name;
+                hapusMenuSelect.appendChild(option);
+            });
+            
+            // Update daftar menu
+            const daftarMenuContainer = document.getElementById('daftarMenuContainer');
+            let menuHtml = '';
+            
+            if (allMenus.length === 0) {
+                menuHtml = '<div style="text-align: center; padding: 20px; color: #666;">Belum ada menu. Tambahkan menu baru.</div>';
+            } else {
+                allMenus.forEach(menu => {
+                    menuHtml += `
+                        <div class="navbar-item">
+                            <span>${menu.name}</span>
+                        </div>
+                    `;
+                });
+            }
+            
+            daftarMenuContainer.innerHTML = menuHtml;
+            
+            // Kosongkan input
+            document.getElementById('menuBaruInput').value = '';
+            
+            document.getElementById('modalKelolaNavbar').style.display = 'flex';
+        }
+
+        function tutupModalKelolaNavbar() {
+            document.getElementById('modalKelolaNavbar').style.display = 'none';
+        }
+
+        function tambahMenu() {
+            const menuBaru = document.getElementById('menuBaruInput').value.trim();
+            if (menuBaru === "") {
+                alert("Masukkan nama menu terlebih dahulu!");
+                return;
+            }
+            
+            // Cek apakah sudah ada menu dengan nama yang sama
+            const exists = allMenus.some(menu => menu.name.toLowerCase() === menuBaru.toLowerCase());
+            if (exists) {
+                alert(`Menu "${menuBaru}" sudah ada!`);
+                return;
+            }
+            
+            // Buat ID dari nama menu (lowercase, tanpa spasi)
+            const menuId = menuBaru.toLowerCase().replace(/\s+/g, '');
+            
+            const newMenu = {
+                id: menuId,
+                name: menuBaru
+            };
+            
+            customMenus.push(newMenu);
+            allMenus = [...customMenus];
+            
+            // Inisialisasi data store untuk menu baru
+            dataStore[menuId] = [];
+            kategoriOptions[menuId] = [];
+            pageTitles[menuId] = `Daftar Perangkat ${menuBaru}`;
+            pageDisplayNames[menuId] = menuBaru;
+            
+            saveDataToStorage();
+            
+            // Jika ini menu pertama, set sebagai current page
+            if (allMenus.length === 1) {
+                currentPage = menuId;
+            }
+            
+            // Update tampilan
+            renderSidebar();
+            
+            // Jika ada menu, load halaman pertama
+            if (allMenus.length > 0) {
+                loadPage(currentPage || allMenus[0].id);
+            }
+            
+            bukaModalKelolaNavbar(); // Refresh modal
+            
+            alert(`Menu "${menuBaru}" berhasil ditambahkan!`);
+        }
+
+        function hapusMenu() {
+            const hapusMenuSelect = document.getElementById('hapusMenuSelect');
+            const selectedId = hapusMenuSelect.value;
+            
+            if (!selectedId) {
+                alert("Pilih menu yang ingin dihapus terlebih dahulu!");
+                return;
+            }
+            
+            // Cari menu yang akan dihapus
+            const menuToDelete = customMenus.find(m => m.id === selectedId);
+            if (!menuToDelete) return;
+            
+            // Cek apakah ada data di menu tersebut
+            if (dataStore[selectedId] && dataStore[selectedId].length > 0) {
+                alert(`Menu "${menuToDelete.name}" masih memiliki data perangkat. Hapus data terlebih dahulu!`);
+                return;
+            }
+            
+            if (confirm(`Apakah Anda yakin ingin menghapus menu "${menuToDelete.name}"?`)) {
+                // Hapus dari customMenus
+                customMenus = customMenus.filter(m => m.id !== selectedId);
+                allMenus = [...customMenus];
+                
+                // Hapus data terkait
+                delete dataStore[selectedId];
+                delete kategoriOptions[selectedId];
+                delete pageTitles[selectedId];
+                delete pageDisplayNames[selectedId];
+                
+                // Hapus dari localStorage
+                localStorage.removeItem(`kategoriOptions_${selectedId}`);
+                
+                saveDataToStorage();
+                
+                // Jika halaman yang aktif adalah menu yang dihapus, pindah ke menu pertama atau kosongkan
+                if (currentPage === selectedId) {
+                    if (allMenus.length > 0) {
+                        currentPage = allMenus[0].id;
+                    } else {
+                        currentPage = null;
+                    }
+                }
+                
+                // Update tampilan
+                renderSidebar();
+                
+                if (allMenus.length > 0) {
+                    loadPage(currentPage || allMenus[0].id);
+                } else {
+                    renderEmptyDashboard();
+                }
+                
+                bukaModalKelolaNavbar(); // Refresh modal
+                
+                alert(`Menu "${menuToDelete.name}" berhasil dihapus!`);
+            }
+        }
+
+        // ==================== FUNGSI KELOLA KATEGORI ====================
+        function tambahKategori() {
+            if (!currentPage) {
+                alert("Pilih menu terlebih dahulu!");
+                return;
+            }
+            
+            const kategoriBaru = prompt("Masukkan nama kategori baru:");
+            if (kategoriBaru && kategoriBaru.trim() !== "") {
+                const trimmed = kategoriBaru.trim();
+                
+                if (!kategoriOptions[currentPage]) {
+                    kategoriOptions[currentPage] = [];
+                }
+                
+                if (!kategoriOptions[currentPage].includes(trimmed)) {
+                    kategoriOptions[currentPage].push(trimmed);
+                    saveDataToStorage();
+                    
+                    // Update dropdown di modal tambah perangkat
+                    updateKategoriDropdown();
+                    
+                    // Update filter kategori di halaman
+                    updateFilterKategoriOptions();
+                    
+                    alert(`Kategori "${trimmed}" berhasil ditambahkan!`);
+                } else {
+                    alert(`Kategori "${trimmed}" sudah ada!`);
+                }
+            }
+        }
+
+        function bukaModalHapusKategori() {
+            if (!currentPage) {
+                alert("Pilih menu terlebih dahulu!");
+                return;
+            }
+            
+            const hapusKategoriSelect = document.getElementById('hapusKategoriSelect');
+            hapusKategoriSelect.innerHTML = '<option value="">Pilih kategori</option>';
+            
+            (kategoriOptions[currentPage] || []).forEach(k => {
+                const option = document.createElement('option');
+                option.value = k;
+                option.text = k;
+                hapusKategoriSelect.appendChild(option);
+            });
+            
+            document.getElementById('modalHapusKategori').style.display = 'flex';
+        }
+
+        function tutupModalHapusKategori() {
+            document.getElementById('modalHapusKategori').style.display = 'none';
+        }
+
+        function konfirmasiHapusKategori() {
+            const hapusKategoriSelect = document.getElementById('hapusKategoriSelect');
+            const selectedValue = hapusKategoriSelect.value;
+            
+            if (!selectedValue) {
+                alert("Pilih kategori yang ingin dihapus!");
+                return;
+            }
+            
+            // Cek apakah kategori sedang digunakan
+            const isUsed = (dataStore[currentPage] || []).some(item => item.kategori === selectedValue);
+            if (isUsed) {
+                alert(`Kategori "${selectedValue}" sedang digunakan oleh perangkat, tidak dapat dihapus!`);
+                tutupModalHapusKategori();
+                return;
+            }
+            
+            if (confirm(`Apakah Anda yakin ingin menghapus kategori "${selectedValue}"?`)) {
+                const index = kategoriOptions[currentPage].indexOf(selectedValue);
+                if (index !== -1) {
+                    kategoriOptions[currentPage].splice(index, 1);
+                    saveDataToStorage();
+                    
+                    // Update dropdown di modal tambah perangkat
+                    updateKategoriDropdown();
+                    
+                    // Update filter kategori di halaman
+                    updateFilterKategoriOptions();
+                    
+                    alert(`Kategori "${selectedValue}" berhasil dihapus!`);
+                }
+            }
+            
+            tutupModalHapusKategori();
+        }
+
+        // ==================== FUNGSI KELOLA STATUS ====================
+        function tambahStatus() {
+            const statusBaru = prompt("Masukkan nama status baru:");
+            if (statusBaru && statusBaru.trim() !== "") {
+                const trimmed = statusBaru.trim();
+                
+                if (!statusOptions.includes(trimmed)) {
+                    statusOptions.push(trimmed);
+                    saveDataToStorage();
+                    
+                    // Update dropdown di modal tambah perangkat
+                    updateStatusDropdown();
+                    
+                    // Update filter status di semua halaman
+                    updateFilterStatusOptions();
+                    
+                    // Refresh halaman untuk menampilkan card status baru
+                    if (currentPage) {
+                        renderPage(currentPage, dataStore[currentPage] || []);
+                    }
+                    
+                    alert(`Status "${trimmed}" berhasil ditambahkan!`);
+                } else {
+                    alert(`Status "${trimmed}" sudah ada!`);
+                }
+            }
+        }
+
+        function bukaModalHapusStatus() {
+            const hapusStatusSelect = document.getElementById('hapusStatusSelect');
+            hapusStatusSelect.innerHTML = '<option value="">Pilih status</option>';
+            
+            statusOptions.forEach(s => {
+                const option = document.createElement('option');
+                option.value = s;
+                option.text = s;
+                hapusStatusSelect.appendChild(option);
+            });
+            
+            document.getElementById('modalHapusStatus').style.display = 'flex';
+        }
+
+        function tutupModalHapusStatus() {
+            document.getElementById('modalHapusStatus').style.display = 'none';
+        }
+
+        function konfirmasiHapusStatus() {
+            const hapusStatusSelect = document.getElementById('hapusStatusSelect');
+            const selectedValue = hapusStatusSelect.value;
+            
+            if (!selectedValue) {
+                alert("Pilih status yang ingin dihapus!");
+                return;
+            }
+            
+            // Cek apakah status sedang digunakan
+            let isUsed = false;
+            for (let page in dataStore) {
+                if (dataStore[page] && dataStore[page].some(item => item.status === selectedValue)) {
+                    isUsed = true;
+                    break;
+                }
+            }
+            
+            if (isUsed) {
+                alert(`Status "${selectedValue}" sedang digunakan oleh perangkat, tidak dapat dihapus!`);
+                tutupModalHapusStatus();
+                return;
+            }
+            
+            if (confirm(`Apakah Anda yakin ingin menghapus status "${selectedValue}"?`)) {
+                const index = statusOptions.indexOf(selectedValue);
+                if (index !== -1) {
+                    statusOptions.splice(index, 1);
+                    saveDataToStorage();
+                    
+                    // Update dropdown di modal tambah perangkat
+                    updateStatusDropdown();
+                    
+                    // Update filter status di semua halaman
+                    updateFilterStatusOptions();
+                    
+                    // Refresh halaman
+                    if (currentPage) {
+                        renderPage(currentPage, dataStore[currentPage] || []);
+                    }
+                    
+                    alert(`Status "${selectedValue}" berhasil dihapus!`);
+                }
+            }
+            
+            tutupModalHapusStatus();
+        }
+
+        function updateFilterKategoriOptions() {
+            if (!currentPage) return;
+            
+            const filterSelect = document.getElementById(`kategori${capitalize(currentPage)}`);
+            if (filterSelect) {
+                const currentValue = filterSelect.value;
+                filterSelect.innerHTML = '<option value="Semua">Semua</option>';
+                (kategoriOptions[currentPage] || []).forEach(k => {
+                    filterSelect.innerHTML += `<option value="${k}">${k}</option>`;
+                });
+                if (kategoriOptions[currentPage] && kategoriOptions[currentPage].includes(currentValue)) {
+                    filterSelect.value = currentValue;
+                }
+            }
+        }
+
+        function updateFilterStatusOptions() {
+            allMenus.forEach(menu => {
+                const filterSelect = document.getElementById(`status${capitalize(menu.id)}`);
+                if (filterSelect) {
+                    const currentValue = filterSelect.value;
+                    filterSelect.innerHTML = '<option value="Semua">Semua</option>';
+                    statusOptions.forEach(s => {
+                        filterSelect.innerHTML += `<option value="${s}">${s}</option>`;
+                    });
+                    if (statusOptions.includes(currentValue)) {
+                        filterSelect.value = currentValue;
+                    }
+                }
+            });
+        }
+
+        function bukaModalHapus(kode) {
+            itemToDelete = kode;
+            document.getElementById('hapusMessage').innerText = 'Apakah Anda yakin ingin menghapus item ini?';
+            document.getElementById('modalHapus').style.display = 'flex';
+        }
+
+        function tutupModalHapus() {
+            document.getElementById('modalHapus').style.display = 'none';
+            itemToDelete = null;
+        }
+
+        function konfirmasiHapus() {
+            if (itemToDelete) {
+                dataStore[currentPage] = (dataStore[currentPage] || []).filter(d => d.kode !== itemToDelete);
+                saveDataToStorage();
+                renderPage(currentPage, dataStore[currentPage] || []);
+            }
+            tutupModalHapus();
+        }
+
+        function capitalize(s) {
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
+        // Render sidebar saat pertama kali load
+        renderSidebar();
+        
+        // Jika tidak ada menu, tampilkan dashboard kosong
+        if (allMenus.length === 0) {
+            renderEmptyDashboard();
+        } else {
+            // Set current page ke menu pertama
+            currentPage = allMenus[0].id;
+            loadPage(currentPage);
+        }
+    </script>
+</body>
+</html>
