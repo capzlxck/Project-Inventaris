@@ -1,0 +1,160 @@
+sql
+
+-- ======================================================
+-- Database Inventaris Lab Komputer - Universitas Uniska
+-- Tanpa Sample Data (Struktur Kosong)
+-- ======================================================
+
+-- Drop database jika sudah ada (opsional, hati-hati!)
+-- DROP DATABASE IF EXISTS inventaris_labkom;
+
+-- Create database
+CREATE DATABASE IF NOT EXISTS inventaris_labkom;
+USE inventaris_labkom;
+
+-- ======================================================
+-- Tabel Users (untuk login)
+-- ======================================================
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'staff', 'pemimpin') NOT NULL,
+    nama_lengkap VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ======================================================
+-- Tabel Perangkat (semua barang inventaris)
+-- ======================================================
+CREATE TABLE IF NOT EXISTS perangkat (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    kode VARCHAR(50) NOT NULL UNIQUE,
+    nama_barang VARCHAR(100) NOT NULL,
+    merk VARCHAR(100) NOT NULL,
+    type VARCHAR(100) NOT NULL,
+    jumlah INT NOT NULL DEFAULT 1,
+    keadaan ENUM('Baik', 'Rusak') NOT NULL DEFAULT 'Baik',
+    sumber VARCHAR(100) NOT NULL,
+    tahun INT,
+    catatan TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_kode (kode),
+    INDEX idx_keadaan (keadaan)
+);
+
+-- ======================================================
+-- Tabel Permintaan (pengajuan barang oleh staff)
+-- ======================================================
+CREATE TABLE IF NOT EXISTS permintaan (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    kode VARCHAR(50) NOT NULL,
+    nama_barang VARCHAR(100) NOT NULL,
+    merk VARCHAR(100) NOT NULL,
+    type VARCHAR(100) NOT NULL,
+    jumlah INT NOT NULL DEFAULT 1,
+    keadaan ENUM('Baik', 'Rusak') NOT NULL,
+    sumber VARCHAR(100) NOT NULL,
+    tahun INT,
+    catatan TEXT,
+    status ENUM('pending', 'diterima', 'ditolak') DEFAULT 'pending',
+    tanggal_diajukan TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    tanggal_diproses TIMESTAMP NULL,
+    INDEX idx_status (status)
+);
+
+-- ======================================================
+-- Tabel Log Perubahan (untuk tracking aktivitas)
+-- ======================================================
+CREATE TABLE IF NOT EXISTS log_perubahan (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tabel VARCHAR(50),
+    aksi VARCHAR(20),
+    data_lama TEXT,
+    data_baru TEXT,
+    waktu TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ======================================================
+-- View untuk laporan lengkap
+-- ======================================================
+CREATE OR REPLACE VIEW v_laporan_perangkat AS
+SELECT 
+    kode,
+    nama_barang,
+    merk,
+    type,
+    jumlah,
+    keadaan,
+    sumber,
+    tahun,
+    CASE 
+        WHEN keadaan = 'Baik' THEN 'Siap Digunakan'
+        ELSE 'Perlu Perbaikan'
+    END AS status_penggunaan
+FROM perangkat
+ORDER BY nama_barang;
+
+-- ======================================================
+-- Stored Procedure untuk statistik
+-- ======================================================
+DELIMITER //
+CREATE PROCEDURE sp_statistik_perangkat()
+BEGIN
+    SELECT 
+        COUNT(*) AS total,
+        SUM(CASE WHEN keadaan = 'Baik' THEN 1 ELSE 0 END) AS baik,
+        SUM(CASE WHEN keadaan = 'Rusak' THEN 1 ELSE 0 END) AS rusak
+    FROM perangkat;
+END//
+DELIMITER ;
+
+-- ======================================================
+-- Trigger untuk log perubahan data
+-- ======================================================
+DELIMITER //
+CREATE TRIGGER tr_log_perangkat_insert
+AFTER INSERT ON perangkat
+FOR EACH ROW
+BEGIN
+    INSERT INTO log_perubahan (tabel, aksi, data_baru)
+    VALUES ('perangkat', 'INSERT', CONCAT('Kode: ', NEW.kode, ', Nama: ', NEW.nama_barang));
+END//
+DELIMITER ;
+
+DELIMITER //
+CREATE TRIGGER tr_log_perangkat_update
+AFTER UPDATE ON perangkat
+FOR EACH ROW
+BEGIN
+    INSERT INTO log_perubahan (tabel, aksi, data_lama, data_baru)
+    VALUES ('perangkat', 'UPDATE', 
+            CONCAT('Kode: ', OLD.kode, ', Jumlah: ', OLD.jumlah, ', Keadaan: ', OLD.keadaan),
+            CONCAT('Kode: ', NEW.kode, ', Jumlah: ', NEW.jumlah, ', Keadaan: ', NEW.keadaan));
+END//
+DELIMITER ;
+
+DELIMITER //
+CREATE TRIGGER tr_log_perangkat_delete
+AFTER DELETE ON perangkat
+FOR EACH ROW
+BEGIN
+    INSERT INTO log_perubahan (tabel, aksi, data_lama)
+    VALUES ('perangkat', 'DELETE', CONCAT('Kode: ', OLD.kode, ', Nama: ', OLD.nama_barang));
+END//
+DELIMITER ;
+
+-- ======================================================
+-- Data User (WAJIB ADA agar bisa login)
+-- Password: admin123, staff123, pemimpin123 (menggunakan MD5)
+-- ======================================================
+INSERT INTO users (username, password, role, nama_lengkap) VALUES
+('admin', MD5('admin123'), 'admin', 'Administrator Sistem'),
+('staff', MD5('staff123'), 'staff', 'Staff Laboratorium'),
+('pemimpin', MD5('pemimpin123'), 'pemimpin', 'Kepala Laboratorium');
+
+-- ======================================================
+-- Catatan: Tabel perangkat dan permintaan dibiarkan KOSONG
+-- User dapat mengisi data secara manual melalui aplikasi
+-- ======================================================
